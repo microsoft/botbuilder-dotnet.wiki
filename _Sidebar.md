@@ -4,6 +4,9 @@
 - [Home](Home)
 - [Getting started](Home#getting-started)
 
+## Bot building basics
+- [Overview](Overview)
+
 ## News
 - [Roadmap](Roadmap)
 - [Releases](https://github.com/Microsoft/botbuilder-dotnet/releases)
