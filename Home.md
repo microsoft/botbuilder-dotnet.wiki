@@ -6,7 +6,7 @@ To see our [roadmap](Roadmap.md) for the v4 SDK and other common questions, cons
 
 ## Getting Started
 
-The v4 SDK consists of a series of [libraries](/libraries) which can be installed.
+The v4 SDK consists of a series of [packages](https://github.com/Microsoft/botbuilder-dotnet/tree/master/libraries) which can be installed.
 
 <!--Include detailed instructions on how to install the libraries.-->
 
