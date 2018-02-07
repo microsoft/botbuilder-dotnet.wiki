@@ -6,7 +6,7 @@
 
 ## Bot building basics
 - [Overview](Overview)
-
+- [Cards and Attachments](Sending-Cards-and-Attachments)
 ## News
 - [Roadmap](Roadmap)
 - [Releases](https://github.com/Microsoft/botbuilder-dotnet/releases)
