@@ -3,10 +3,16 @@
 ## Bot Builder dotnet
 - [Home](Home)
 - [Getting started](Home#getting-started)
+- [Building the SDK]
+- [Extension Directory]
 
 ### Bot building basics
 - [Overview](Overview)
 - [Cards and Attachments](Sending-Cards-and-Attachments)
+- [Prompting Users]
+- [LUIS and QnA Maker]
+- [Proactive Messaging]
+- [Creating Middleware]
 
 ### News
 - [Roadmap](Roadmap)
