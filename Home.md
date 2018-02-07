@@ -18,7 +18,7 @@ Create a new **ASP.NET Core Web Application**:
 - Select **No Authentication**.
 
 Add the following NuGet packages to your project:
-```js
+```csharp
 Microsoft.Bot.Builder
 Microsoft.Bot.Builder.BotFramework
 Microsoft.Bot.Connector
