@@ -2,6 +2,5 @@
 
 ## Bot Builder v4
 - [Readme](Readme)
-
-### FAQs
+- [Roadmap](Roadmap)
 - [FAQ](FAQ)
