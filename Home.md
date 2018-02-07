@@ -18,14 +18,14 @@ Create a new **ASP.NET Core Web Application**:
 - Select **No Authentication**.
 
 Add the following NuGet packages to your project:
-```
+```js
 Microsoft.Bot.Builder
 Microsoft.Bot.Builder.BotFramework
 Microsoft.Bot.Connector
 Microsoft.Bot.Schema
 ```
 Update the Startup.cs file to this:
-```
+```js
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -71,7 +71,7 @@ namespace Microsoft.Bot.Samples
 }
 ```
 The Web API template includes a prebuilt controller. Modify this code as follows:
-```
+```js
 using System;
 using System.Linq;
 using System.Threading.Tasks;
