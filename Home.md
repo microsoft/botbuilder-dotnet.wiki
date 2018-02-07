@@ -2,7 +2,7 @@ This repository contains code for the .NET version of the [Microsoft Bot Builder
 The 4.x version of the SDK is being actively developed and should therefore be used for **EXPERIMENTATION PURPOSES ONLY**.
 Production bots should continue to be developed using the [v3 SDK](https://github.com/Microsoft/BotBuilder/tree/master/CSharp).
 
-To see our [roadmap](Roadmap.md) for the v4 SDK and other common questions, consult our [FAQ](FAQ.md).
+To see our [roadmap](https://github.com/Microsoft/botbuilder-dotnet/wiki/Roadmap) for the v4 SDK and other common questions, consult our [FAQ](FAQ.md).
 
 ## Getting Started
 
