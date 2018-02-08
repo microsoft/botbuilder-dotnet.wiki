@@ -9,7 +9,7 @@ You can easily add rich Language Understanding to your bot using the [LUIS](http
 Either of these services can be added to your bot using the `Microsoft.Bot.Builder.Ai` library. The v4 SDK prerelease libraries are available from NuGet.
 
 ## Using LUIS
-Add the `LuisRecognizerMiddleware` that is bound to your model.
+Add the `LuisRecognizerMiddleware` that is bound to your LUIS model.
 
 ```csharp
 using System.Threading.Tasks;
@@ -75,7 +75,7 @@ private Task BotReceiveHandler(IBotContext context, MiddlewareSet.NextDelegate n
 {
   if (context.Request.Type == ActivityTypes.Message && context.Responses.Count == 0)
      {
-       // add app logic when QnA Maker doesn't find an answer
+          // add app logic when QnA Maker doesn't find an answer
           context.Reply("No good match found in the KB.");
      }
   return Task.CompletedTask;
