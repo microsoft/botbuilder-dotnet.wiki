@@ -3,7 +3,7 @@
 ## Bot Builder dotnet
 - [Home](Home)
 - [Getting started](Home#getting-started)
-- [Building the SDK]
+- [Building the SDK](Building-the-SDK)
 - [Extension Directory]
 
 ### Bot building basics
