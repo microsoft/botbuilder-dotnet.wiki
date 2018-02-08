@@ -11,7 +11,6 @@ Change to the SDK's directory:
 ```bash
 cd botbuilder-dotnet
 ```
-```
-Open Microsoft.Bot.Builder.sln or Microsoft.Bot.Connector.sln in Visual Studio. 
+
+Open Microsoft.Bot.Builder.sln in Visual Studio. 
 On the menu bar, choose Build > Build Solution.
-```
