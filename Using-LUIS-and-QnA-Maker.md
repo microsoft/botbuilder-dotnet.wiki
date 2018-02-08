@@ -1,0 +1,84 @@
+Microsoft provides a couple of rich services which can use to make your bot richer.
+You can easily add rich Language Understanding to your bot using the [LUIS](https://www.luis.ai/home) service or add simple question and answer support to your bot using the [QnA Maker](https://qnamaker.ai/) service.
+
+- [Installing Packages](#installing-packages)
+- [Using LUIS](#using-luis)
+- [Using QnA Maker](#using-qna-maker)
+
+### Installing Packages
+Either of these services can be added to your bot using the `Microsoft.Bot.Builder.Ai` library. The v4 SDK prerelease libraries are available from NuGet.
+
+## Using LUIS
+Add the `LuisRecognizerMiddleware` that is bound to your model.
+
+```csharp
+using System.Threading.Tasks;
+using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.Ai;
+using Microsoft.Bot.Builder.BotFramework;
+using Microsoft.Bot.Builder.Middleware;
+using Microsoft.Bot.Schema;
+
+public MessagesController(IConfiguration configuration)
+{
+    var bot = new Builder.Bot(new BotFrameworkAdapter(configuration))
+        .Use(new LuisRecognizerMiddleware("<appId>", "<appKey>"))
+                .OnReceive(BotReceiveHandler);
+    _adapter = (BotFrameworkAdapter)bot.Adapter;
+}
+```
+
+You can configure your bot to call your model for every message received from a user, by simply adding it to your bot's middleware stack. The top scoring intent will be available via the `context` object's `TopIntent` property:
+
+```csharp
+private Task BotReceiveHandler(IBotContext context, MiddlewareSet.NextDelegate next)
+{
+  if (context.Request.Type == ActivityTypes.Message)
+     {
+        context.Reply($"the top intent was: {context.TopIntent.Name}");
+        foreach (var entity in context.TopIntent.Entities)
+           {
+              context.Reply($"entity: {entity.ValueAs<string>()}");
+           }
+     }
+  return Task.CompletedTask;
+}
+```
+You can find the complete source code [here](https://github.com/Microsoft/botbuilder-dotnet/tree/master/samples/Microsoft.Bot.Samples.Ai.Luis).
+
+## Using QnA Maker
+First, add the `QnAMaker` middleware that is bound to your knowledge base.
+
+```csharp
+using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.Ai;
+using Microsoft.Bot.Builder.BotFramework;
+using Microsoft.Bot.Schema;
+
+var qnaOptions = new QnAMakerOptions
+     {
+          // add subscription key and knowledge base id
+          SubscriptionKey = "<Key>",
+          KnowledgeBaseId = "<Id>"
+     };
+
+var bot = new Builder.Bot(new BotFrameworkAdapter(configuration))
+         // add QnA middleware 
+         .Use(new QnAMaker(qnaOptions))
+         .OnReceive(BotReceiveHandler);
+```
+
+The bot will query the knowledge base for every message received from a user. If a match is found, it is placed in the `context` object's `Responses` property:
+
+```csharp
+private Task BotReceiveHandler(IBotContext context, MiddlewareSet.NextDelegate next)
+{
+  if (context.Request.Type == ActivityTypes.Message && context.Responses.Count == 0)
+     {
+       // add app logic when QnA Maker doesn't find an answer
+          context.Reply("No good match found in the KB.");
+     }
+  return Task.CompletedTask;
+}
+```
+If no response is found, an appropriate message is displayed to the user. You can find the complete source code [here](https://github.com/Microsoft/botbuilder-dotnet/tree/master/samples/Microsoft.Bot.Samples.Ai.QnA).
