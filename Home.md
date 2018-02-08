@@ -8,8 +8,8 @@ The v4 SDK consists of a series of [packages](https://github.com/Microsoft/botbu
 
 ### Create a "Hello World" bot
 
-Create a new **ASP.NET Core Web Application**:
-- Target **.NET Core** **ASP.NET Core 2.0**.
+Create a new ASP.NET Core Web Application:
+- Target **.NET Core ASP.NET Core 2.0**.
 - Pick the **Web API** project template.
 - Select **No Authentication**.
 
@@ -17,6 +17,7 @@ Add the following NuGet packages to your project:
 ```js
 Microsoft.Bot.Builder
 Microsoft.Bot.Builder.BotFramework
+Microsoft.Bot.Connector.AspNetCore
 Microsoft.Bot.Connector
 Microsoft.Bot.Schema
 ```
