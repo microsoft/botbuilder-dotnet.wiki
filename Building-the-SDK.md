@@ -1,5 +1,3 @@
-Building the SDK
-
 In order to build the SDK, ensure that you have [Git](https://git-scm.com/downloads) and [Visual Studio](https://www.visualstudio.com/) installed.
 
 Clone a copy of the repo:
