@@ -10,7 +10,7 @@
 - [Overview](Overview)
 - [Cards and Attachments](Sending-Cards-and-Attachments)
 - [Prompting Users]
-- [LUIS and QnA Maker]
+- [LUIS and QnA Maker](Using-LUIS-and-QnA-Maker)
 - [Proactive Messaging](Proactive-Messaging)
 - [Creating Middleware]
 
