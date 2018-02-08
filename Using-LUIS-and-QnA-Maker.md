@@ -1,4 +1,4 @@
-Microsoft provides a couple of rich services which can use to make your bot richer.
+Microsoft provides a couple of rich services which you can use to make your bot richer.
 You can easily add rich Language Understanding to your bot using the [LUIS](https://www.luis.ai/home) service or add simple question and answer support to your bot using the [QnA Maker](https://qnamaker.ai/) service.
 
 - [Installing Packages](#installing-packages)
