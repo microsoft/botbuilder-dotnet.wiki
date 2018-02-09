@@ -19,7 +19,7 @@ Use middleware to add reusable, application-independent components to your appli
 - The library provides some predefined middleware, but you can define your own.
 ## Pipelines
 The bot object invokes middleware via the following pipelines:
-1.	Create context – establishes and enriches a context object that represents the request and conversation state. 
+1.	Context created – establishes and enriches a context object that represents the request and conversation state. 
 2.	Receive activity – operates on the request.
 3.	Post activity – persists context and updates conversation state.
 
