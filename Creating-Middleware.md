@@ -1,7 +1,7 @@
 The v4 SDK has an all new multi-phase middleware system that lets you create rich plugins for your bots as well as other people bots. What can you do in middleware? Just about anything... Every activity coming into or out of your bot flows through middleware. 
 
 - [Overview](#overview)
-- [Adding the middleware](Adding-the-middleware)
+- [Adding the middleware](#Adding-the-middleware)
 - [Implementing contextCreated()](#implementing-contextcreated)
 - [BotContext Lifetime](#botcontext-lifetime)
 - [Implementing receiveActivity()](#implementing-receiveactivity)
