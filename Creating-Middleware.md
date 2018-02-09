@@ -172,7 +172,7 @@ public async Task ReceiveActivity(IBotContext context, MiddlewareSet.NextDelegat
 ```
 
 ### Fallback Request Processing
-Another thing thing you might need to do is conditionally process a request should nothing else handle it. This is easily accomplished using the trailing edge of the `ReceiveActivity()` method in combination with the `context.Responded` property. Let's create a simple piece of middleware that automatically says "I didn't understand" should the bot fail to handle the request:
+Another thing thing you might need to do is conditionally process a request should nothing else handle it. This is easily accomplished using the trailing edge of the `ReceiveActivity()` method by checking the `context.Responses.Count` property. Let's create a simple piece of middleware that automatically says "I didn't understand" should the bot fail to handle the request:
 
 ```cs
 public async Task ReceiveActivity(IBotContext context, MiddlewareSet.NextDelegate next)
