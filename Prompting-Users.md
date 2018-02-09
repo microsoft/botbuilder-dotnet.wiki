@@ -5,7 +5,7 @@ While the v4 SDK does not include a built-in prompt system, a couple of helper p
 - [Recognizing Numbers](#recognizing-numbers)
 
 ### Installing Packages
-For number recognition, add the following NuGet assemblies to your Visual Studio project dependencies.
+For number recognition, add the following [NuGet](https://www.nuget.org/) packages to your Visual Studio project.
 
 ```
 Microsoft.Recognizers.Text
@@ -19,16 +19,9 @@ Asking the user a question is pretty simple. You'll need to add a `using` statem
 using Microsoft.Bot.Builder;
 using Microsoft.Bot.Builder.Adapters;
 using Microsoft.Bot.Builder.Storage;
-[...]
 
-public static BotFrameworkAdapter adapter = null;
-public static Bot bot = null;
-
-// Key/Value storage type
-IStorage storage = new Microsoft.Bot.Builder.Storage.FileStorage(System.IO.Path.GetTempPath());
-
-bot = new Bot(adapter)
-    .Use(new BotStateManager(storage))
+var bot = new Bot(new BotFrameworkAdapter(configuration))
+    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetPath())))
     .OnReceive(async (context, next) =>
     {
         if (context.Request.Type == ActivityTypes.Message)
@@ -52,6 +45,7 @@ bot = new Bot(adapter)
                 context.State.Conversation["flag"] = null;
             }
         }
+        await next();
     });
 ```
 
@@ -63,17 +57,9 @@ This pattern can easily be extended to ask the user a sequence of questions.
 using Microsoft.Bot.Builder;
 using Microsoft.Bot.Builder.Adapters;
 using Microsoft.Bot.Builder.Storage;
-using System.Linq;
-[...]
 
-public static BotFrameworkAdapter adapter = null;
-public static Bot bot = null;
-
-// Key/Value storage type
-IStorage storage = new Microsoft.Bot.Builder.Storage.FileStorage(System.IO.Path.GetTempPath());
-
-bot = new Bot(adapter)
-    .Use(new BotStateManager(storage))
+var bot = new Bot(new BotFrameworkAdapter(configuration))
+    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetPath())))
     .OnReceive(async (context, next) =>
     {
         if (context.Request.Type == ActivityTypes.Message)
@@ -107,6 +93,7 @@ bot = new Bot(adapter)
                 context.State.Conversation["flag"] = null;
             }
         }
+        await next();
     });
 ```
 
@@ -124,17 +111,10 @@ using Microsoft.Bot.Builder.Storage;
 using Microsoft.Recognizers.Text;
 using Microsoft.Recognizers.Text.Number;
 using System.Linq;
-[...]
 
-public static BotFrameworkAdapter adapter = null;
-public static Bot bot = null;
-
-// Key/Value storage type
-IStorage storage = new Microsoft.Bot.Builder.Storage.FileStorage(System.IO.Path.GetTempPath());
 // We assume that context.State.User["PIN"] has already been populated
-
-bot = new Bot(adapter)
-    .Use(new BotStateManager(storage))
+var bot = new Bot(new BotFrameworkAdapter(configuration))
+    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetPath())))
     .OnReceive(async (context, next) =>
     {
         if (context.Request.Type == ActivityTypes.Message)
@@ -181,5 +161,6 @@ bot = new Bot(adapter)
                 context.Reply("You are already logged in.");
             }
         }
+        await next();
     });
 ```
