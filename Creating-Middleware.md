@@ -2,10 +2,10 @@ The v4 SDK has an all new multi-phase middleware system that lets you create ric
 
 - [Overview](#overview)
 - [Adding the middleware](#adding-the-middleware)
-- [Implementing contextCreated()](#implementing-contextcreated)
+- [Implementing ContextCreated()](#implementing-contextcreated)
 - [BotContext Lifetime](#botcontext-lifetime)
-- [Implementing receiveActivity()](#implementing-receiveactivity)
-- [Implementing postActivity()](#implementing-postactivity)
+- [Implementing ReceiveActivity()](#implementing-receiveactivity)
+- [Implementing PostActivity()](#implementing-postactivity)
 - [Short Circuiting Routing](#short-circuiting-routing)
 - [Fallback Request Processing](#fallback-request-processing)
 
