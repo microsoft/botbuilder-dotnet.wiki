@@ -12,7 +12,7 @@
 - [Prompting Users]
 - [LUIS and QnA Maker](Using-LUIS-and-QnA-Maker)
 - [Proactive Messaging](Proactive-Messaging)
-- [Creating Middleware]
+- [Creating Middleware](Creating-Middleware)
 
 ### News
 - [Roadmap](Roadmap)
