@@ -1,4 +1,4 @@
-The v4 SDK has an all new multi-phase middleware system that lets you create rich plugins for your bots as well as other people bots. What can you do in middleware? Just about anything... Every activity coming into or out of your bot flows through middleware. 
+The v4 SDK has an all new multi-phase middleware system that lets you create rich plugins for your bots as well as other people's bots. What can you do in middleware? Just about anything... Every activity coming into or out of your bot flows through middleware. 
 
 - [Overview](#overview)
 - [Adding the middleware](#adding-the-middleware)
@@ -12,7 +12,7 @@ The v4 SDK has an all new multi-phase middleware system that lets you create ric
 ### Overview
 Middleware is just a normal class that implements one or more of three optional functions; `Middleware.ContextCreated()`, `Middleware.ReceiveActivity()`, and/or `Middleware.PostActivity()`. You add middleware to your bot using `Bot.Use()`. As activities flow in and out of the bot, the various methods you've implemented will be called to give you an opportunity to inspect/modify the incoming or outgoing activity.
 
-What should you do as middleware versus as part of your bots logic? That's largely up to you but anything you want to either do "every time" or at "any time" is potentially a good candidate to be done as middleware.
+What should you do as middleware versus as part of your bot's logic? That's largely up to you but anything you want to either do "every time" or at "any time" is potentially a good candidate to be done as middleware.
 
 ### Adding the middleware
 To add the middleware to your bot, add `Bot.Use` method calls to your bot service for each layer of middleware you want to use. In this example, three layers of middleware are called to display "X", "Y", and "Z" in a stair-stepped fashion.
