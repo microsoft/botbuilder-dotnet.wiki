@@ -4,7 +4,7 @@ Production bots should continue to be developed using the [v3 SDK](https://githu
 
 ## Getting Started
 
-The v4 SDK consists of a series of [packages](https://github.com/Microsoft/botbuilder-dotnet/tree/master/libraries) which can be installed.
+The v4 SDK consists of a series of [packages](https://github.com/Microsoft/botbuilder-dotnet/tree/master/libraries) which can be built, see [Building the SDK](Building-the-SDK).
 
 ### Create a "Hello World" bot
 
@@ -13,22 +13,22 @@ Create a new ASP.NET Core Web Application:
 - Pick the **Web API** project template.
 - Select **No Authentication**.
 
-Add the following NuGet packages to your project:
+Add references to the following packages that you built from the libraries:
 
-```csharp
+```text
 Microsoft.Bot.Builder
 Microsoft.Bot.Builder.BotFramework
-Microsoft.Bot.Connector.AspNetCore
 Microsoft.Bot.Connector
+Microsoft.Bot.Connector.AspNetCore
 Microsoft.Bot.Schema
 ```
-Add a default.html file under wwwroot.
+Add a `default.html` file under the `wwwroot` folder.
 
-In Program.cs file, change the namespace to Microsoft.Bot.Samples.
+Remove the two "launchUrl" properties, from the `launchSetting.json` file.
 
-Remove the two entries titled `"launchUrl": "api/values",` from launchSetting.json file.
+In the `Program.cs` file, change the namespace to `Microsoft.Bot.Samples`.
 
-Update the Startup.cs file to this:
+Update the `Startup.cs` file to this:
 ```csharp
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -74,7 +74,8 @@ namespace Microsoft.Bot.Samples
     }
 }
 ```
-The Web API template includes a prebuilt controller. Modify this code as follows:
+The Web API template includes a pre-built `ValuesController` class in the `Controllers` folder.
+Change the name of the file to `MessagesController.cs`, and modify this code as follows:
 ```csharp
 using System;
 using System.Linq;
@@ -101,7 +102,7 @@ namespace Microsoft.Bot.Samples
                 {
                     context.Reply($"Hello World");
                 }
-            await next();
+                await next();
             });
         }
 
@@ -123,8 +124,10 @@ namespace Microsoft.Bot.Samples
 ```
 
 Now start your bot (with or without debugging).
+- Your `default.html` page will be displayed in a browser.
+- Note the localhost port number for the page. You will need this information to interact with your bot.
 
 To interact with your bot:
 - Download the [Bot Framework Emulator](https://github.com/Microsoft/BotFramework-Emulator).
 - The start the emulator, connect to your bot, and say "hello" and the bot will respond with "Hello World" to every message.
-
+- Use the localhost port number from the previous step to connect your bot while it is running locally. 
