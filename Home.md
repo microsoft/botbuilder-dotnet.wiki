@@ -14,15 +14,22 @@ Create a new ASP.NET Core Web Application:
 - Select **No Authentication**.
 
 Add the following NuGet packages to your project:
-```js
+
+```csharp
 Microsoft.Bot.Builder
 Microsoft.Bot.Builder.BotFramework
 Microsoft.Bot.Connector.AspNetCore
 Microsoft.Bot.Connector
 Microsoft.Bot.Schema
 ```
+Add a default.html file under wwwroot.
+
+In Program.cs file, change the namespace to Microsoft.Bot.Samples.
+
+Remove the two entries titled `"launchUrl": "api/values",` from launchSetting.json file.
+
 Update the Startup.cs file to this:
-```js
+```csharp
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -68,7 +75,7 @@ namespace Microsoft.Bot.Samples
 }
 ```
 The Web API template includes a prebuilt controller. Modify this code as follows:
-```js
+```csharp
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -80,11 +87,11 @@ using Microsoft.Extensions.Configuration;
 namespace Microsoft.Bot.Samples
 {
     [Route("api/[controller]")]
-    public class ValuesController : Controller
+    public class MessagesController : Controller
     {
         BotFrameworkAdapter _adapter;
 
-        public ValuesController(IConfiguration configuration)
+        public MessagesController(IConfiguration configuration)
         {
             var bot = new Builder.Bot(new BotFrameworkAdapter(configuration));
             _adapter = (BotFrameworkAdapter)bot.Adapter;
@@ -94,6 +101,7 @@ namespace Microsoft.Bot.Samples
                 {
                     context.Reply($"Hello World");
                 }
+            await next();
             });
         }
 
