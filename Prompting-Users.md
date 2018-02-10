@@ -21,7 +21,7 @@ using Microsoft.Bot.Builder.Adapters;
 using Microsoft.Bot.Builder.Storage;
 
 var bot = new Bot(new BotFrameworkAdapter(configuration))
-    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetPath())))
+    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetTempPath())))
     .OnReceive(async (context, next) =>
     {
         if (context.Request.Type == ActivityTypes.Message)
@@ -59,7 +59,7 @@ using Microsoft.Bot.Builder.Adapters;
 using Microsoft.Bot.Builder.Storage;
 
 var bot = new Bot(new BotFrameworkAdapter(configuration))
-    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetPath())))
+    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetTempPath())))
     .OnReceive(async (context, next) =>
     {
         if (context.Request.Type == ActivityTypes.Message)
@@ -112,9 +112,11 @@ using Microsoft.Recognizers.Text;
 using Microsoft.Recognizers.Text.Number;
 using System.Linq;
 
-// We assume that context.State.User["PIN"] has already been populated
+// we assume that context.State.User["PIN"] has already been populated. 
+// PIN is a string.
+
 var bot = new Bot(new BotFrameworkAdapter(configuration))
-    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetPath())))
+    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetTempPath())))
     .OnReceive(async (context, next) =>
     {
         if (context.Request.Type == ActivityTypes.Message)
