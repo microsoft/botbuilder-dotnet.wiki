@@ -4,7 +4,8 @@ Production bots should continue to be developed using the [v3 SDK](https://githu
 
 ## Getting Started
 
-The v4 SDK consists of a series of [packages](https://github.com/Microsoft/botbuilder-dotnet/tree/master/libraries) which can be built, see [Building the SDK](Building-the-SDK).
+The v4 SDK consists of a series of [packages](https://github.com/Microsoft/botbuilder-dotnet/tree/master/libraries).
+You can find these packages on [NuGet](https://www.nuget.org/), or to build them locally, see [Building the SDK](Building-the-SDK).
 
 ### Create a "Hello World" bot
 
@@ -13,7 +14,7 @@ Create a new ASP.NET Core Web Application:
 - Pick the **Web API** project template.
 - Select **No Authentication**.
 
-Add references to the following packages that you built from the libraries:
+Add references to the following packages:
 
 ```text
 Microsoft.Bot.Builder
@@ -100,7 +101,7 @@ namespace Microsoft.Bot.Samples
             {
                 if (context.Request.Type == ActivityTypes.Message)
                 {
-                    context.Reply($"Hello World");
+                    context.Reply("Hello World");
                 }
                 await next();
             });
