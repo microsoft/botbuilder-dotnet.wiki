@@ -5,12 +5,12 @@ The v4 SDK has an all new multi-phase middleware system that lets you create ric
 - [Implementing ContextCreated()](#implementing-contextcreated)
 - [BotContext Lifetime](#botcontext-lifetime)
 - [Implementing ReceiveActivity()](#implementing-receiveactivity)
-- [Implementing PostActivity()](#implementing-postactivity)
+- [Implementing SendActivity()](#implementing-sendactivity)
 - [Short Circuiting Routing](#short-circuiting-routing)
 - [Fallback Request Processing](#fallback-request-processing)
 
 ### Overview
-Middleware is just a normal class that implements one or more of three optional functions; `ContextCreated()`, `ReceiveActivity()`, and/or `PostActivity()`. You add middleware to your bot using `Bot.Use()`. As activities flow in and out of the bot, the various methods you've implemented will be called to give you an opportunity to inspect/modify the incoming or outgoing activity.
+Middleware is just a normal class that implements one or more of three optional functions; `ContextCreated()`, `ReceiveActivity()`, and/or `SendActivity()`. You add middleware to your bot using `Bot.Use()`. As activities flow in and out of the bot, the various methods you've implemented will be called to give you an opportunity to inspect/modify the incoming or outgoing activity.
 
 What should you do as middleware versus as part of your bot's logic? That's largely up to you but anything you want to either do "every time" or at "any time" is potentially a good candidate to be done as middleware.
 
@@ -96,7 +96,11 @@ public async Task ContextCreated(IBotContext context, MiddlewareSet.NextDelegate
 ```
 
 ### BotContext lifetime 
-Middleware is executed in the order each layer is added and the flow varies slightly for **reactive messaging** versus **proactive messaging**.  In the reactive case where the bot is responding to an activity received from the user, the code is executed in this order:
+Middleware is executed in the order each layer is added and the flow varies slightly for **reactive messaging** versus **proactive messaging**.  
+
+#### Reactive messaging
+
+In the reactive case where the bot is responding to an activity received from the user, the code is executed in this order:
 
 All of the `ContextCreated()` methods are called in order. The code in the first `ContextCreated()` is executed until the `await next()` is encountered. The `await next()` then passes execution to the start of the second `ContextCreated()`. When the `await next()` is encountered in the second layer, execution is passed to the third middleware layer, and so on.
 
@@ -109,15 +113,15 @@ After the `await next()` command in the last layer is executed, execution resume
         2nd middleware layer's `ContextCreated()` after `await next()`
     1st middleware layer's `ContextCreated()` after `await next()`
 
-When the bot user sends a message, the `ReceiveActivity()` methods are called in the same order as the `ContextCreated()` methods. The code before the `await next()` in each middleware layer is executed until there are no more layers, then the code after the `await next()` in each layer is executed.
+After all the `ContextCreated()` method calls complete, the `ReceiveActivity()` methods are called in the same order as the `ContextCreated()` methods. The code before the `await next()` in each middleware layer is executed until there are no more layers, then the code after the `await next()` in each layer is executed. After all the `ReceiveActivity()` method calls complete, the bot calls its `OnReceive()` handler.
 
-When the bot replies to the user, the `PostActivity()` methods are called in the same order. The code before the `await next()` in each layer is executed first, then the code after the `await next()` in each layer is executed.
+After the `OnReceive()` handler completes, the `SendActivity()` methods are called in the same order. The code before the `await next()` in each layer is executed first, then the code after the `await next()` in each layer is executed.
 
-Once the execution of the task chain returned by `ContextCreated()` fully resolves, things aren't quite finished yet. At that point the bot will flush any queued up responses for the user. This results in a new series of calls through each middleware layer just as before. Again, each piece of middleware is executed in the order they're added and they have an opportunity to execute logic on both the leading and trailing edges of the call. 
+After all the `SendActivity()` method calls complete, things aren't quite finished yet. At that point the bot flushes queued up responses for the user by calling the adapter's `Send()` method. After all the queued responses are sent, the context object is disposed of and calls to any of its methods will result in an exception being raised.
 
-Upon completion of the flush the context object is disposed of and calls to any of its methods will result in an exception being raised.
+#### Proactive messaging
 
-The proactive flow is very similar. Your call to `bot.CreateContext()` triggers the calling of each layer's `ContextCreated()` method in order from first layer to last. Each layer's `ContextCreated()` method calls the `OnReady()` handler you passed in. Once your logic finishes executing, the task chain will be resolved. Then any queued up responses will be flushed and the context destroyed.
+The proactive flow is very similar. Instead of the bot responding to an activity received from the user, call the bot's `CreateContext()` method with an existing context and a proactive callback method. In response to the call to `CreateContext()`, the bot makes the same calls to the `ContextCreated()` and `ReceiveActivity()` methods, and to its `OnReceive()` handler. At that point, the bot calls your proactive callback method, and then makes the calls to the `SendActivity()` methods. The context object used for these calls is a new object, with information copied from the original.
 
 Because of the multi-phase nature of the bots middleware stack the complete lifetime of the `BotContext` is from the leading edge of the call to `ContextCreated()` to the trailing edge of the last call to `PostActivity()`. I say last call because the bot can manually flush queued up responses which results in an additional call to `PostActivity()`.
 
@@ -137,19 +141,19 @@ public async Task ReceiveActivity(IBotContext context, MiddlewareSet.NextDelegat
 
 As you can see the logic for implementing `ReceiveActivity()` is basically identical to the logic for `ContextCreated()`. The difference is really just when the two methods are called. The `ReceieveActivity()` method is called after **all** of the `ContextCreated()` have been called so it's possible (and likely) that the context object has been extended to include a bunch of additional members and state. 
 
-### Implementing PostActivity()
-Your middlewares `PostActivity()` method is called anytime the context response queue is flushed. This will happen at least once just before the context object is disposed of but can also happen anytime the bot manually flushes the response queue. Lets update our logger to log out the number of activities the bot sends by adding the `PostActivity()` method to just below the `ReceiveActivity()` method. Note that the `PostActivity()` method requires that you add the `IPostActivity` interface to your middleware class.
+### Implementing SendActivity()
+Your middlewares' `SendActivity()` methods are called anytime the context response queue is flushed. This will happen at least once just before the context object is disposed of but can also happen anytime the bot manually flushes the response queue. Lets update our logger to log out the number of activities the bot sends by adding the `SendActivity()` method to just below the `ReceiveActivity()` method. Note that the `SendActivity()` method requires that you add the `ISendActivity` interface to your middleware class.
 
 ```cs
-public async Task PostActivity(IBotContext context, IList<IActivity> activities, MiddlewareSet.NextDelegate next)
+public async Task SendActivity(IBotContext context, IList<IActivity> activities, MiddlewareSet.NextDelegate next)
 {
-    Write($"BEFORE PostActivity {PrettyPrint(context.Responses)}");
+    Write($"BEFORE SendActivity{PrettyPrint(context.Responses)}");
     await next();
-    Write($"AFTER PostActivity {PrettyPrint(context.Responses)}");
+    Write($"AFTER SendActivity{PrettyPrint(context.Responses)}");
 }
 ```
 
-The signature for `PostActivity()` is a little different in that it gets passed an array of the activities being sent. Your middleware is free to inspect, modify, and even add/remove activites to and from the array. The sample shows how to log errors that occur during the actual delivery of the activities to the user and while you could `catch()` the error and prevent it from propogating, as a best practice you should return the error down the chain so that other middleware can perform their own error handling logic. 
+The signature for `SendActivity()` is a little different in that it gets passed an array of the activities being sent. Your middleware is free to inspect, modify, and even add/remove activites to and from the array. The sample shows how to log errors that occur during the actual delivery of the activities to the user and while you could `catch()` the error and prevent it from propogating, as a best practice you should return the error down the chain so that other middleware can perform their own error handling logic. 
 
 ### Short Circuiting Routing
 One thing you might want to do in middleware is to short circuit any further routing of a received activity. You can do that by simply using `return` without calling `next()`. Let's create a piece of middleware that will send a reply and prevent any further routing of the request anytime the user says "ping":
@@ -172,7 +176,7 @@ public async Task ReceiveActivity(IBotContext context, MiddlewareSet.NextDelegat
 ```
 
 ### Fallback Request Processing
-Another thing thing you might need to do is conditionally process a request should nothing else handle it. This is easily accomplished using the trailing edge of the `ReceiveActivity()` method by checking the `context.Responses.Count` property. Let's create a simple piece of middleware that automatically says "I didn't understand" should the bot fail to handle the request:
+Another thing thing you might need to do is conditionally process a request should nothing else handle it. This is easily accomplished using the trailing edge of the `ReceiveActivity()` method by checking the `context.Responses.Count` property. Let's create a simple piece of middleware that automatically says "I didn't understand", should the bot fail to handle the request:
 
 ```cs
 public async Task ReceiveActivity(IBotContext context, MiddlewareSet.NextDelegate next)
