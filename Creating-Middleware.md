@@ -121,7 +121,7 @@ After all the `SendActivity()` method calls complete, things aren't quite finish
 
 #### Proactive messaging
 
-The proactive flow is very similar. Instead of the bot responding to an activity received from the user, call the bot's `CreateContext()` method with an existing context and a proactive callback method. In response to the call to `CreateContext()`, the bot makes the same calls to the `ContextCreated()` and `ReceiveActivity()` methods, and to its `OnReceive()` handler. At that point, the bot calls your proactive callback method, and then makes the calls to the `SendActivity()` methods. The context object used for these calls is a new object, with information copied from the original.
+The proactive flow is very similar. Instead of the bot responding to an activity received from the user, call the bot's `CreateContext()` method with an existing context and a proactive callback method. In response to the call to `CreateContext()`, the bot makes the same calls to the `ContextCreated()` methods. (Note that there is no incoming activity, and the `ReceiveActivity()` methods and `OnReceive` handler are not called.) After the all the `ContextCreated()` method calls complete, the bot calls your proactive callback method, and then makes the calls to the `SendActivity()` methods. The context object used for these calls is a new object, with information copied from the original.
 
 Because of the multi-phase nature of the bots middleware stack the complete lifetime of the `BotContext` is from the leading edge of the call to `ContextCreated()` to the trailing edge of the last call to `PostActivity()`. I say last call because the bot can manually flush queued up responses which results in an additional call to `PostActivity()`.
 
