@@ -11,7 +11,7 @@ To send the user a single piece of content like an image or a video, you can add
 
 ```csharp
 using Microsoft.Bot.Builder;
-using Microsoft.Bot.Builder.Schema;
+using Microsoft.Bot.Schema;
 
 // Create the activity and add an attachment.
 var activity = Activity.CreateMessageActivity();
@@ -37,7 +37,7 @@ To compose a message with a hero card and button, you can attach a `HeroCard` to
 
 ```csharp
 using Microsoft.Bot.Builder;
-using Microsoft.Bot.Builder.Schema;
+using Microsoft.Bot.Schema;
 
 // Create the activity and attach a Hero card.
 var activity = Activity.CreateMessageActivity();
@@ -62,7 +62,7 @@ You can send a list of cards to the user that can be flipped through as a carous
 
 ```csharp
 using Microsoft.Bot.Builder;
-using Microsoft.Bot.Builder.Schema;
+using Microsoft.Bot.Schema;
 
 // Create the activity and attach a set of Hero cards.
 var activity = Activity.CreateMessageActivity();
@@ -101,7 +101,7 @@ You can also create a message that contains a list of suggested actions (also kn
 
 ```csharp
 using Microsoft.Bot.Builder;
-using Microsoft.Bot.Builder.Schema;
+using Microsoft.Bot.Schema;
 
 // Create the activity and add suggested actions.
 var activity = Activity.CreateMessageActivity();
