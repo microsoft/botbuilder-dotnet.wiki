@@ -22,14 +22,8 @@ Attachment attachment = new Attachment()
 };
 activity.Attachments.Add(attachment);
 
-// Copy the channel data and queue the activity.
-activity.ChannelData = context.Request.ChannelData;
-activity.ChannelId = context.Request.ChannelId;
-activity.Conversation = context.Request.Conversation;
-activity.From = context.Request.Recipient;
-activity.ReplyToId = context.Request.From.Id;
-activity.ServiceUrl = context.Request.ServiceUrl;
-context.Responses.Add(activity);
+// Send the activity as a reply to the user.
+context.Reply(activity);
 ```
 
 ### Sending a HeroCard with Buttons
@@ -41,20 +35,15 @@ using Microsoft.Bot.Schema;
 
 // Create the activity and attach a Hero card.
 var activity = Activity.CreateMessageActivity();
+
 var card = new HeroCard(
     title: "White T-Shirt",
     images: new CardImage[] { new CardImage(url: "https://example.com/whiteShirt.jpg") },
     buttons: new CardAction[] { new CardAction(text: "buy") });
-activity.Attachments.Add(card.ToAttachment());
+activity.Attachments = new List<Attachment> { card.ToAttachment() };
 
-// Copy the channel data and queue the activity.
-activity.ChannelData = context.Request.ChannelData;
-activity.ChannelId = context.Request.ChannelId;
-activity.Conversation = context.Request.Conversation;
-activity.From = context.Request.Recipient;
-activity.ReplyToId = context.Request.From.Id;
-activity.ServiceUrl = context.Request.ServiceUrl;
-context.Responses.Add(activity);
+// Send the activity as a reply to the user.
+context.Reply(activity);
 ```
 
 ### Sending a Carousel of Cards
@@ -67,33 +56,26 @@ using Microsoft.Bot.Schema;
 // Create the activity and attach a set of Hero cards.
 var activity = Activity.CreateMessageActivity();
 activity.AttachmentLayout = AttachmentLayoutTypes.Carousel;
-activity.Attachments.Add(
+activity.Attachments = new List<Attachment> {
     new HeroCard(
         title: "title1",
         images: new CardImage[] { new CardImage(url: "imageUrl1") },
         buttons: new CardAction[] { new CardAction(text: "button1") }
-    ).ToAttachment());
-activity.Attachments.Add(
+    ).ToAttachment(),
     new HeroCard(
         title: "title2",
         images: new CardImage[] { new CardImage(url: "imageUrl2") },
         buttons: new CardAction[] { new CardAction(text: "button2") }
-    ).ToAttachment());
-activity.Attachments.Add(
+    ).ToAttachment(),
     new HeroCard(
         title: "title3",
         images: new CardImage[] { new CardImage(url: "imageUrl2") },
         buttons: new CardAction[] { new CardAction(text: "button3") }
-    ).ToAttachment());
+    ).ToAttachment()
+};
 
-// Copy the channel data and queue the activity.
-activity.ChannelData = context.Request.ChannelData;
-activity.ChannelId = context.Request.ChannelId;
-activity.Conversation = context.Request.Conversation;
-activity.From = context.Request.Recipient;
-activity.ReplyToId = context.Request.From.Id;
-activity.ServiceUrl = context.Request.ServiceUrl;
-context.Responses.Add(activity);
+// Send the activity as a reply to the user.
+context.Reply(activity);
 ```
 
 ### Sending Suggested Actions
@@ -114,12 +96,6 @@ activity.SuggestedActions =
             new CardAction(type: "imBack", text: "blue", title: "blue")
 });
 
-// Copy the channel data and queue the activity.
-activity.ChannelData = context.Request.ChannelData;
-activity.ChannelId = context.Request.ChannelId;
-activity.Conversation = context.Request.Conversation;
-activity.From = context.Request.Recipient;
-activity.ReplyToId = context.Request.From.Id;
-activity.ServiceUrl = context.Request.ServiceUrl;
-context.Responses.Add(activity);
+// Send the activity as a reply to the user.
+context.Reply(activity);
 ```
