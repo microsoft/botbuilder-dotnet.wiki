@@ -25,7 +25,7 @@ Microsoft.Bot.Schema
 ```
 Add a `default.html` file under the `wwwroot` folder.
 
-Remove the two "launchUrl" properties, from the `launchSetting.json` file.
+Remove the two "launchUrl" properties, from the `Properties/launchSetting.json` file.
 
 In the `Program.cs` file, change the namespace to `Microsoft.Bot.Samples`.
 
@@ -95,15 +95,16 @@ namespace Microsoft.Bot.Samples
 
         public MessagesController(IConfiguration configuration)
         {
-            var bot = new Builder.Bot(new BotFrameworkAdapter(configuration));
-            _adapter = (BotFrameworkAdapter)bot.Adapter;
-            bot.OnReceive(async (context, next) =>
+            _adapter = new BotFrameworkAdapter(configuration);
+            var bot = new Builder.Bot(_adapter);
+            bot.OnReceive((context) =>
             {
                 if (context.Request.Type == ActivityTypes.Message)
                 {
                     context.Reply("Hello World");
                 }
-                await next();
+
+                return Task.CompletedTask;
             });
         }
 
