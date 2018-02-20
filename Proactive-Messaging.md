@@ -68,10 +68,10 @@ private void SubscribeUser(string userId)
     });
 }
 
-private async void CreateContextForUser(string userId, Func<IBotContext, Task> onReady)
+private async void CreateContextForUser(string userId, Func<IBotContext, Task> proactiveCallback)
 {
     var reference = conversations[userId];
-    await bot.CreateContext(reference, onReady);
+    await bot.CreateContext(reference, proactiveCallback);
 }
 ```
 
