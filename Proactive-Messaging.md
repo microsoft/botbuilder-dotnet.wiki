@@ -11,32 +11,33 @@ The second reason you need to wait for the user to message your bot is that most
 Let's start with a short code snippet that shows how to save the conversation reference anytime the user says "subscribe":
 
 ```csharp
-using Microsoft.Bot.Builder;
-using Microsoft.Bot.Builder.BotFramework;
-using Microsoft.Bot.Builder.Middleware;
-using Microsoft.Bot.Schema;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.BotFramework;
+using Microsoft.Bot.Schema;
+using Microsoft.Extensions.Configuration;
 
 static Bot bot;
 static BotFrameworkAdapter activityAdapter;
-static readonly Dictionary<string, ConversationReference> conversations = 
+static readonly Dictionary<string, ConversationReference> conversations =
     new Dictionary<string, ConversationReference>();
 
 public MessagesController(IConfiguration configuration)
 {
-    if (bot == null)
+    if (activityAdapter == null)
     {
-        bot = new Bot(new BotFrameworkAdapter(configuration))
-            .OnReceive(BotReceiveHandler);
+        activityAdapter = new BotFrameworkAdapter(configuration);
 
-        activityAdapter = (BotFrameworkAdapter)bot.Adapter;
+        bot = new Bot(activityAdapter);
+        bot.OnReceive(BotReceiveHandler);
     }
 }
 
-private async Task BotReceiveHandler(IBotContext context, MiddlewareSet.NextDelegate next)
+private Task BotReceiveHandler(IBotContext context)
 {
     var utterance = context.Request.AsMessageActivity()?.Text.Trim().ToLower();
     if (string.Equals(utterance, "subscribe"))
@@ -49,7 +50,7 @@ private async Task BotReceiveHandler(IBotContext context, MiddlewareSet.NextDele
         context.Reply("Thank You! We will message you shortly.");
     }
 
-    await next();
+    return Task.CompletedTask;
 }
 ```
 
