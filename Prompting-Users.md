@@ -21,8 +21,8 @@ using Microsoft.Bot.Builder.Adapters;
 using Microsoft.Bot.Builder.Storage;
 
 var bot = new Bot(new BotFrameworkAdapter(configuration))
-    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetTempPath())))
-    .OnReceive(async (context, next) =>
+    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetTempPath())));
+bot.OnReceive( (context) =>
     {
         if (context.Request.Type == ActivityTypes.Message)
         {
@@ -45,7 +45,7 @@ var bot = new Bot(new BotFrameworkAdapter(configuration))
                 context.State.Conversation["flag"] = null;
             }
         }
-        await next();
+        return Task.CompletedTask;
     });
 ```
 
@@ -59,8 +59,8 @@ using Microsoft.Bot.Builder.Adapters;
 using Microsoft.Bot.Builder.Storage;
 
 var bot = new Bot(new BotFrameworkAdapter(configuration))
-    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetTempPath())))
-    .OnReceive(async (context, next) =>
+    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetTempPath())));
+bot.OnReceive( (context) =>
     {
         if (context.Request.Type == ActivityTypes.Message)
         {
@@ -93,7 +93,7 @@ var bot = new Bot(new BotFrameworkAdapter(configuration))
                 context.State.Conversation["flag"] = null;
             }
         }
-        await next();
+        return Task.CompletedTask;
     });
 ```
 
@@ -112,12 +112,12 @@ using Microsoft.Recognizers.Text;
 using Microsoft.Recognizers.Text.Number;
 using System.Linq;
 
-// we assume that context.State.User["PIN"] has already been populated. 
+// We assume that context.State.User["PIN"] has already been populated. 
 // PIN is a string.
 
 var bot = new Bot(new BotFrameworkAdapter(configuration))
-    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetTempPath())))
-    .OnReceive(async (context, next) =>
+    .Use(new BotStateManager(new FileStorage(System.IO.Path.GetTempPath())));
+bot.OnReceive( (context) =>
     {
         if (context.Request.Type == ActivityTypes.Message)
         {
@@ -163,6 +163,6 @@ var bot = new Bot(new BotFrameworkAdapter(configuration))
                 context.Reply("You are already logged in.");
             }
         }
-        await next();
+        return Task.CompletedTask;
     });
 ```
