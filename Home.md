@@ -11,21 +11,18 @@ You can find these packages on [NuGet](https://www.nuget.org/), or to build them
 
 Create a new ASP.NET Core Web Application:
 - Target **.NET Core ASP.NET Core 2.0**.
-- Pick the **Web API** project template.
+- Pick the **Empty** project template.
 - Select **No Authentication**.
 
 Add references to the following packages:
 
 ```text
 Microsoft.Bot.Builder
-Microsoft.Bot.Builder.BotFramework
+Microsoft.Bot.Builder.Core
 Microsoft.Bot.Connector
-Microsoft.Bot.Connector.AspNetCore
 Microsoft.Bot.Schema
 ```
 Add a `default.html` file under the `wwwroot` folder.
-
-Remove the two "launchUrl" properties, from the `Properties/launchSetting.json` file.
 
 In the `Program.cs` file, change the namespace to `Microsoft.Bot.Samples`.
 
@@ -33,6 +30,7 @@ Update the `Startup.cs` file to this:
 ```csharp
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Bot.Builder.Adapters;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -58,6 +56,11 @@ namespace Microsoft.Bot.Samples
         {
             services.AddSingleton(_ => Configuration);
             services.AddMvc();
+
+            services.AddSingleton<BotFrameworkAdapter>(_ =>
+            {
+                return new BotFrameworkAdapter(Configuration);
+            });
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -75,37 +78,37 @@ namespace Microsoft.Bot.Samples
     }
 }
 ```
-The Web API template includes a pre-built `ValuesController` class in the `Controllers` folder.
-Change the name of the file to `MessagesController.cs`, and modify this code as follows:
+Create a `Controllers` folder, and create a `MessagesController.cs` class file within the ne folder.
+Update the file to this:
 ```csharp
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.Adapters;
+using Microsoft.Bot.Schema;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Bot.Builder.BotFramework;
-using Microsoft.Bot.Schema;
-using Microsoft.Extensions.Configuration;
 
 namespace Microsoft.Bot.Samples
 {
     [Route("api/[controller]")]
     public class MessagesController : Controller
     {
-        BotFrameworkAdapter _adapter;
+        BotFrameworkAdapter adapter = null;
 
-        public MessagesController(IConfiguration configuration)
+        public MessagesController(BotFrameworkAdapter adapter)
         {
-            _adapter = new BotFrameworkAdapter(configuration);
-            var bot = new Builder.Bot(_adapter);
-            bot.OnReceive((context) =>
-            {
-                if (context.Request.Type == ActivityTypes.Message)
-                {
-                    context.Reply("Hello World");
-                }
+            this.adapter = adapter;
+        }
 
-                return Task.CompletedTask;
-            });
+        public Task OnReceiveActivity(IBotContext context)
+        {
+            if (context.Request.Type is ActivityTypes.Message)
+            {
+                context.Reply($"Hello world.");
+            }
+
+            return Task.CompletedTask;
         }
 
         [HttpPost]
@@ -113,12 +116,16 @@ namespace Microsoft.Bot.Samples
         {
             try
             {
-                await _adapter.Receive(this.Request.Headers["Authorization"].FirstOrDefault(), activity);
+                await adapter.ProcessActivty(this.Request.Headers["Authorization"].FirstOrDefault(), activity, OnReceiveActivity);
                 return this.Ok();
             }
             catch (UnauthorizedAccessException)
             {
                 return this.Unauthorized();
+            }
+            catch (InvalidOperationException e)
+            {
+                return this.NotFound(e.Message);
             }
         }
     }
