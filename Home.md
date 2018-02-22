@@ -14,7 +14,7 @@ Create a new ASP.NET Core Web Application:
 - Pick the **Empty** project template.
 - Select **No Authentication**.
 
-Add references to the following packages:
+Add references to the following packages. Note that these are prerelease packages, so select **Include prerelease** and use the v4.0.0 alpha packages.
 
 ```text
 Microsoft.Bot.Builder
