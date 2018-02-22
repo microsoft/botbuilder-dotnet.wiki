@@ -4,78 +4,79 @@ It is possible, however, for your bot to initiate a conversation with the user b
 
 The first thing to note is that before you can send a proactive message to a user, the user will have to send at least one reactive style message to your bot. There are two reasons for this.
 
-The first is you need to get the user's `ConversationReference` and save it somewhere for future use. You can think of the conversation reference as the user's address, as it contains information about the channel they came in on, their user ID, the conversation ID, and even the server that should receive any future messages. This object is simple JSON and should be saved whole without tampering.
+1. You need to get the user's `ConversationReference` and save it somewhere for future use. You can think of the conversation reference as the user's address, as it contains information about the channel they came in on, their user ID, the conversation ID, and even the server that should receive any future messages. This object is simple JSON and should be saved whole without tampering.
 
-The second reason you need to wait for the user to message your bot is that most channels by policy won't let a bot initiate conversations with users they've never spoken to before. Depending on the channel the user might need to explicitly add the bot to a conversation or at a minimum send an initial message to the bot.
+1. Most channels by policy won't let a bot initiate conversations with users they've never spoken to before. Depending on the channel the user might need to explicitly add the bot to a conversation or at a minimum send an initial message to the bot.
 
-Let's start with a short code snippet that shows how to save the conversation reference anytime the user says "subscribe":
+The following middleware uses the following steps to do this:
+1. Saves the user's conversation reference when they say "subscribe".
+2. Calls a subscription method.
+3. Notifies the user that they've been subscribed.
 
 ```csharp
+using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.Adapters;
+using Microsoft.Bot.Builder.Middleware;
+using Microsoft.Bot.Schema;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Bot.Builder;
-using Microsoft.Bot.Builder.BotFramework;
-using Microsoft.Bot.Schema;
-using Microsoft.Extensions.Configuration;
 
-static Bot bot;
-static BotFrameworkAdapter activityAdapter;
-static readonly Dictionary<string, ConversationReference> conversations =
-    new Dictionary<string, ConversationReference>();
-
-public MessagesController(IConfiguration configuration)
+namespace Microsoft.Bot.Samples
 {
-    if (activityAdapter == null)
+    public class SubscribeMiddleware : IMiddleware, IReceiveActivity
     {
-        activityAdapter = new BotFrameworkAdapter(configuration);
+        private readonly BotFrameworkAdapter adapter;
+        private readonly Dictionary<string, ConversationReference> conversations =
+            new Dictionary<string, ConversationReference>();
 
-        bot = new Bot(activityAdapter);
-        bot.OnReceive(BotReceiveHandler);
+        public SubscribeMiddleware(BotFrameworkAdapter adapter)
+        {
+            this.adapter = adapter;
+        }
+
+        public async Task ReceiveActivity(IBotContext context, MiddlewareSet.NextDelegate next)
+        {
+            var utterance = context.Request.AsMessageActivity()?.Text.Trim().ToLower();
+            if (string.Equals(utterance, "subscribe"))
+            {
+                var reference = context.ConversationReference;
+                var userId = reference.User.Id;
+                conversations[reference.User.Id] = reference;
+
+                SubscribeUser(userId);
+                context.Reply("Thank You! We will message you shortly.");
+
+                // Short circuit the messages pipeline.
+                return;
+            }
+
+            await next();
+        }
+
+        private void SubscribeUser(string userId)
+        {
+            CreateContextForUser(userId, async (IBotContext context) =>
+            {
+                context.Reply("You've been notified!");
+                await Task.Delay(2000);
+            });
+        }
+
+        private async void CreateContextForUser(string userId, Func<IBotContext, Task> proactiveCallback)
+        {
+            var reference = conversations[userId];
+            await adapter.ContinueConversation(reference, proactiveCallback);
+        }
     }
-}
-
-private Task BotReceiveHandler(IBotContext context)
-{
-    var utterance = context.Request.AsMessageActivity()?.Text.Trim().ToLower();
-    if (string.Equals(utterance, "subscribe"))
-    {
-        var reference = context.ConversationReference;
-        var userId = reference.User.Id;
-        conversations[userId] = reference;
-
-        SubscribeUser(userId);
-        context.Reply("Thank You! We will message you shortly.");
-    }
-
-    return Task.CompletedTask;
 }
 ```
 
 The snippet uses a simple dictionary to store the reference to the user but you can replace this with your actual storage provider. Once the reference is successfully saved, it calls the `SubscribeUser` method and notifies the user that they're now subscribed.
 
-The `SubscribeUser` method is what sets up the actual subscription, so let's take a look at a very simple implementation that starts a 2 second timer and proactively messages the user once the timer elapses:
+The `SubscribeUser` method is what sets up the actual subscription. We've used a simple implementation that starts a 2 second timer and proactively messages the user once the timer elapses.
 
-```csharp
-private void SubscribeUser(string userId)
-{
-    CreateContextForUser(userId, async (IBotContext context) =>
-    {
-        context.Reply("You've been notified!");
-        await Task.Delay(2000);
-    });
-}
-
-private async void CreateContextForUser(string userId, Func<IBotContext, Task> proactiveCallback)
-{
-    var reference = conversations[userId];
-    await bot.CreateContext(reference, proactiveCallback);
-}
-```
-
-The `SubscribeUser` method sets a timer to call a `CreateContextForUser` method. That method retrieves the conversation reference for the user and then passes that to the bot's `CreateContext` method. The created `context` object will be returned to the `onReady` handler and you're then free to do pretty much anything you would normally do in your bot's `OnReceive` handler. The caveats being:
+The `SubscribeUser` method sets a timer to call a `CreateContextForUser` method. That method retrieves the conversation reference for the user and then passes that to the bot adapter's `ContinueConversation` method. The created `context` object will be returned to the `proactiveCallback` handler and you're then free to do pretty much anything you would normally do in your controller's `OnReceiveActivity` handler. The caveats being:
 
 - No activity was received so `context.Request` will be null.
 - The bot calls each registered middleware only on its context created and post activity pipelines. Registered middleware will not be called on the receive activity pipeline. Again that's because no activity was actually received.
