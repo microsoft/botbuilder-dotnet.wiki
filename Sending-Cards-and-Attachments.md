@@ -1,4 +1,6 @@
-The v4 SDK includes new static `Microsoft.Bot.Builder.MessageFactory` and `Microsoft.Bot.Builder.CardFactory` classes that are designed to ease the task of sending rich messages to the user. Both classes are task oriented and designed to be used in concert.
+The v4 SDK includes a new `Microsoft.Bot.Builder.MessageFactory` class, designed to ease the task of sending rich messages to the user.
+The class is task oriented.
+<!--Both classes are task oriented and designed to be used in concert.-->
 
 
 - [Sending an Image](#sending-an-image)
@@ -14,13 +16,12 @@ using Microsoft.Bot.Builder;
 using Microsoft.Bot.Schema;
 
 // Create the activity and add an attachment.
-var activity = Activity.CreateMessageActivity();
-Attachment attachment = new Attachment()
-{
-    ContentUrl = "http://example.com/sample.jpg",
-    ContentType = "image/jpg"
-};
-activity.Attachments.Add(attachment);
+var activity = MessageFactory.Attachment(
+    new Attachment()
+    {
+        ContentUrl = "http://example.com/sample.jpg",
+        ContentType = "image/jpg"
+    });
 
 // Send the activity as a reply to the user.
 context.Reply(activity);
@@ -34,13 +35,12 @@ using Microsoft.Bot.Builder;
 using Microsoft.Bot.Schema;
 
 // Create the activity and attach a Hero card.
-var activity = Activity.CreateMessageActivity();
-
-var card = new HeroCard(
-    title: "White T-Shirt",
-    images: new CardImage[] { new CardImage(url: "https://example.com/whiteShirt.jpg") },
-    buttons: new CardAction[] { new CardAction(text: "buy") });
-activity.Attachments = new List<Attachment> { card.ToAttachment() };
+var activity = MessageFactory.Attachment(
+    new HeroCard(
+        title: "White T-Shirt",
+        images: new CardImage[] { new CardImage(url: "https://example.com/whiteShirt.jpg") },
+        buttons: new CardAction[] { new CardAction(text: "buy") })
+    .ToAttachment());
 
 // Send the activity as a reply to the user.
 context.Reply(activity);
@@ -54,25 +54,25 @@ using Microsoft.Bot.Builder;
 using Microsoft.Bot.Schema;
 
 // Create the activity and attach a set of Hero cards.
-var activity = Activity.CreateMessageActivity();
-activity.AttachmentLayout = AttachmentLayoutTypes.Carousel;
-activity.Attachments = new List<Attachment> {
-    new HeroCard(
-        title: "title1",
-        images: new CardImage[] { new CardImage(url: "imageUrl1") },
-        buttons: new CardAction[] { new CardAction(text: "button1") }
-    ).ToAttachment(),
-    new HeroCard(
-        title: "title2",
-        images: new CardImage[] { new CardImage(url: "imageUrl2") },
-        buttons: new CardAction[] { new CardAction(text: "button2") }
-    ).ToAttachment(),
-    new HeroCard(
-        title: "title3",
-        images: new CardImage[] { new CardImage(url: "imageUrl2") },
-        buttons: new CardAction[] { new CardAction(text: "button3") }
-    ).ToAttachment()
-};
+var activity = MessageFactory.Carousel(
+    new Attachment[]
+    {
+        new HeroCard(
+            title: "title1",
+            images: new CardImage[] { new CardImage(url: "imageUrl1") },
+            buttons: new CardAction[] { new CardAction(text: "button1") })
+        .ToAttachment(),
+        new HeroCard(
+            title: "title2",
+            images: new CardImage[] { new CardImage(url: "imageUrl2") },
+            buttons: new CardAction[] { new CardAction(text: "button2") })
+        .ToAttachment(),
+        new HeroCard(
+            title: "title3",
+            images: new CardImage[] { new CardImage(url: "imageUrl2") },
+            buttons: new CardAction[] { new CardAction(text: "button3") })
+        .ToAttachment()
+    });
 
 // Send the activity as a reply to the user.
 context.Reply(activity);
@@ -86,14 +86,10 @@ using Microsoft.Bot.Builder;
 using Microsoft.Bot.Schema;
 
 // Create the activity and add suggested actions.
-var activity = Activity.CreateMessageActivity();
-activity.Text = "Which color would you like that in?";
-activity.SuggestedActions =
-    new SuggestedActions(
-        actions: new CardAction[] {
-            new CardAction(type: "imBack", text: "red", title: "red"),
-            new CardAction(type: "imBack", text: "green", title: "green"),
-            new CardAction(type: "imBack", text: "blue", title: "blue")
+var activity = MessageFactory.SuggestedActions(new CardAction[] {
+    new CardAction(type: "imBack", text: "red", title: "red"),
+    new CardAction(type: "imBack", text: "green", title: "green"),
+    new CardAction(type: "imBack", text: "blue", title: "blue")
 });
 
 // Send the activity as a reply to the user.
