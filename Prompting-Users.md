@@ -3,10 +3,7 @@ While the v4 SDK does not include a built-in prompt system, it provides some hel
 - [Installing packages](#installing-packages)
 - [Asking questions](#asking-questions)
 - [Recognizing numbers](#recognizing-numbers)
-- [Recognizing booleans](#recognizing-booleans)
-- [Recognizing Datetime](#recognizing-datetime)
-- [Recognizing attachments](#recognizing-attachments)
-- [Prompting for choices](#prompting-for-choices)
+
 
 ### Installing Packages
 For number recognition, add the following [NuGet](https://www.nuget.org/) packages to your Visual Studio project.
