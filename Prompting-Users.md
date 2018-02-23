@@ -125,14 +125,3 @@ else if (context.State.ConversationProperties["promptedFlag"] == true)
 }
 ```
 
-### Recognizing booleans
-TBD
-
-### Recognizing Datetime
-TBD
-
-### Recognizing attachments
-TBD
-
-### Prompting for choices
-TBD
