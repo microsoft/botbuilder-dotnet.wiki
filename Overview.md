@@ -1,24 +1,39 @@
-Bot Builder SDK v4 is a modular and extensible framework for developing bots. It provides libraries, samples, and tools to help you build and debug bots. With Bot Builder SDK v4, you can create bots in C#, JavaScript, Java, and Python.  
+The Bot Builder SDK v4 is a modular and extensible framework for developing bots. It provides libraries, samples, and tools to help you build and debug bots. With Bot Builder SDK v4, you can create bots in C#, JavaScript, Java, and Python.  
 A bot is an application than can communicate conversationally with a user. A bot may be as simple as a basic pattern matching algorithm that returns a response, or it may include artificial intelligence, complex conversational state, and integration with existing business services.
 
-The SDK defines a bot object that can communicate with a user over various channels. The bot itself does not need to manage connections to these channels, as that is handled through an adapter. The bot object also defines a middleware collection and a way to call out to your business logic. 
+## Architecture
+The SDK defines a _bot framework adapter_ object that can communicate with a user over various channels.
+this adapter also defines a _middleware_ collection.
 
-## The bot object and adapter
-The bot constructor requires an adapter, which handles authentication and manages HTTP requests from the connector layer.
-The bot object exposes an incoming request as an activity. You can connect your bot to your business logic from the bot’s receive activity handler. The bot can optionally send activities back to the caller. The adapter sends this information to callback URL provided in the original request.
+## The bot framework adapter
+Your application should pass an incoming request as an activity with associated authentication information to the adapter.
+The adapter handles authentication, processes the activity, and sends any outbound activities through a connector back to the channel.
 
-Note: The bot handles requests asynchronously, and the business logic does not need to be request-response driven.
+You can connect your bot to your business logic using a _receive_ callback method. Your bot can optionally send activities back to the caller. The adapter sends this information to callback URL provided by the channel.
+
+Note: Your application and the adapter will handle requests asynchronously; however, your business logic does not need to be request-response driven.
+
 ## Middleware
 Use middleware to add reusable, application-independent components to your application in a modular way.
-- The bot processes activities through its middleware layers.
-- Middleware can establish and persist context and react to incoming requests.
-- You add middleware to the bot object at initialization time.
-- The order in which you add middleware to the bot determines the order in which the bot calls the middleware.
-- The library provides some predefined middleware, but you can define your own.
-## Pipelines
-The bot object invokes middleware via the following pipelines:
-1.	Context created – establishes and enriches a context object that represents the request and conversation state. 
-2.	Receive activity – operates on the request.
-3.	Post activity – persists context and updates conversation state.
+- The adapter processes activities through its middleware layers.
+- Middleware can establish and persist state and react to incoming requests.
+- Middleware can short circuit a pipeline, so that subsequent middleware is not called.
+- You add middleware to the adapter at initialization time.
+- The order in which you add middleware to the adapter determines the order in which the adapter calls the middleware.
+- The SDK provides some predefined middleware, but you can define your own.
 
-Each middleware component in a pipeline is responsible for invoking the next component in the pipeline, or short-circuiting the chain if appropriate. The bot’s receive activity handler acts as the last handler on the receive activity pipeline.
+The SDK is designed around middleware that represents application-independent components, such as:
+- State managers that persist and restore state information on the context object. The SDK includes conversation, user, and bot state managers.
+- Intent recognizers that analyze user messages to extrapolate the user's _intent_. The SDK includes LUIS, QnA Maker, and RegEx recognizers.
+- Translation middleware that can recognize the input language and translate to another language, such as one that your application understands.
+
+## Pipelines
+When the adapter receives an activity, it creates a context object and calls middleware via the following pipelines:
+1.	Context created – adds information to the context object and performs other pre-processing.
+2.	Receive activity – processes the request and can create responses.
+3.	Post activity – persists information from the context object and performs other post-processing.
+
+Each middleware component in a pipeline is responsible for invoking the next component in the pipeline, or short-circuiting the chain if appropriate.
+
+If the receive activity pipeline is not short circuited, the adapter calls your receive callback.
+If the middleware or your callback created responses to the activity, the adapter sends them after the post activity pipeline.
