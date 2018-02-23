@@ -33,5 +33,5 @@ This project welcomes contributions and suggestions. Most contributions require 
 When you submit a pull request, a CLA-bot will automatically determine whether you need to provide a CLA and decorate the PR appropriately (e.g. label, comment). Simply follow the instructions provided by the bot. You will only need to do this once across all repos using our CLA. 
   
 ## Is there a roadmap for this SDK? When will this be generally available?  
-We typically look out 3 to 6 months to establish a set of investment areas we want to work towards. Please see the [[Roadmap]] for more details
+We typically look out 3 to 6 months to establish a set of investment areas we want to work towards. Please see the [[Roadmap]] for more details.
 
