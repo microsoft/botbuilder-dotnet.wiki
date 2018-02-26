@@ -6,7 +6,7 @@ The SDK defines a _bot framework adapter_ object that can communicate with a use
 this adapter also defines a _middleware_ collection.
 
 ## The bot framework adapter
-Your application should pass an incoming request as an activity with associated authentication information to the adapter.
+Your application should pass an incoming request as an activity, with associated authentication information, to the adapter.
 The adapter handles authentication, processes the activity, and sends any outbound activities through a connector back to the channel.
 
 You can connect your bot to your business logic using a _receive_ callback method. Your bot can optionally send activities back to the caller. The adapter sends this information to callback URL provided by the channel.
