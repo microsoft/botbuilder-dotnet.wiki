@@ -23,7 +23,7 @@ Use middleware to add reusable, application-independent components to your appli
 - The SDK provides some predefined middleware, but you can define your own.
 
 The SDK is designed around middleware that represents application-independent components, such as:
-- State managers that persist and restore state information on the context object. The SDK includes conversation, user, and bot state managers.
+- State managers that persist and restore state information on the context object. The SDK includes conversation and user state managers.
 - Intent recognizers that analyze user messages to extrapolate the user's _intent_. The SDK includes LUIS, QnA Maker, and RegEx recognizers.
 - Translation middleware that can recognize the input language and translate to another language, such as one that your application understands.
 
