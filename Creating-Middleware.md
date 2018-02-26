@@ -56,7 +56,7 @@ public class ExampleMiddleware : IContextCreated, IReceiveActivity, IPostActivit
     {
         lock (_syncRoot)
         {
-            using (var writer = new StreamWriter(@"C:\Users\Public\ExampleMiddleware.txt", true))
+            using (var writer = new StreamWriter(Environment.CurrentDirectory, true))
             {
                 writer.WriteLine($"{_name} {message}");
             }
