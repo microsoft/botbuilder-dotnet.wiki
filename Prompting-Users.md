@@ -3,8 +3,9 @@ While the v4 SDK does not include a built-in prompt system, it provides some hel
 - [Installing packages](#installing-packages)
 - [Asking questions](#asking-questions)
 - [Recognizing numbers](#recognizing-numbers)
+- [Recognizing Datetime](#recognizing-datetime)
 <!-- - [Recognizing Booleans](#recognizing-booleans)
--->- [Recognizing Datetime](#recognizing-datetime)
+-->
 <!-- - [Recognizing Attachments](#recognizing-attachments)
 - [Prompting for Choices](#prompting-for-choices) -->
 
