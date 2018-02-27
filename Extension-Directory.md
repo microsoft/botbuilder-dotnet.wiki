@@ -29,6 +29,8 @@ The Bot Builder SDK takes a layered approach to bot development. A small core pr
 
 ## Middleware
 
+- [botframework-typist](https://github.com/RyanDawkins/botframework-typist) - Simulates human typing speeds by inserting a variable `delay` before sending any messages to the user.
+
 ## Other
 
 - **Microsoft.Bot.Builder.Ai** - Contains classes for calling Microsoft services like Bing Search and the Translator Text API.
