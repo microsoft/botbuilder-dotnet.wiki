@@ -11,7 +11,7 @@ The Bot Builder SDK takes a layered approach to bot development. A small core pr
 ## Conversation
 
 - **Microsoft.Bot.Builder.Ai** - Contains a class for calling the QnA Maker service.
-
+- [promptly-dotnet](https://github.com/cmayomsft/promptly-dotnet) - A conversation modelling library for building bots with Bot Builder SDK V4.
 
 ## Language Generation
 
