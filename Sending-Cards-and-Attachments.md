@@ -39,7 +39,7 @@ var activity = MessageFactory.Attachment(
     new HeroCard(
         title: "White T-Shirt",
         images: new CardImage[] { new CardImage(url: "https://example.com/whiteShirt.jpg") },
-        buttons: new CardAction[] { new CardAction(text: "buy") })
+        buttons: new CardAction[] { new CardAction(title: "buy") })
     .ToAttachment());
 
 // Send the activity as a reply to the user.
@@ -60,17 +60,17 @@ var activity = MessageFactory.Carousel(
         new HeroCard(
             title: "title1",
             images: new CardImage[] { new CardImage(url: "imageUrl1") },
-            buttons: new CardAction[] { new CardAction(text: "button1") })
+            buttons: new CardAction[] { new CardAction(title: "button1") })
         .ToAttachment(),
         new HeroCard(
             title: "title2",
             images: new CardImage[] { new CardImage(url: "imageUrl2") },
-            buttons: new CardAction[] { new CardAction(text: "button2") })
+            buttons: new CardAction[] { new CardAction(title: "button2") })
         .ToAttachment(),
         new HeroCard(
             title: "title3",
             images: new CardImage[] { new CardImage(url: "imageUrl2") },
-            buttons: new CardAction[] { new CardAction(text: "button3") })
+            buttons: new CardAction[] { new CardAction(title: "button3") })
         .ToAttachment()
     });
 
