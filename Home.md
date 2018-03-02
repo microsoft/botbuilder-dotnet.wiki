@@ -52,7 +52,8 @@ namespace Microsoft.Bot.Samples
 
         public IConfigurationRoot Configuration { get; }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
+        // This method gets called by the runtime.
+        // Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddSingleton(_ => Configuration);
@@ -60,12 +61,15 @@ namespace Microsoft.Bot.Samples
 
             services.AddSingleton<BotFrameworkAdapter>(_ =>
             {
-                return new BotFrameworkAdapter(new ConfigurationCredentialProvider(Configuration));
+                return new BotFrameworkAdapter(
+                    new ConfigurationCredentialProvider(Configuration));
             });
         }
 
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory)
+        // This method gets called by the runtime.
+        // Use this method to configure the HTTP request pipeline.
+        public void Configure(
+            IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory)
         {
             if (env.IsDevelopment())
             {
@@ -118,7 +122,8 @@ namespace Microsoft.Bot.Samples
             try
             {
                 await _adapter.ProcessActivity(
-                    this.Request.Headers["Authorization"].FirstOrDefault(), activity, OnReceiveActivity);
+                    this.Request.Headers["Authorization"].FirstOrDefault(),
+                    activity, OnReceiveActivity);
                 return this.Ok();
             }
             catch (UnauthorizedAccessException)
