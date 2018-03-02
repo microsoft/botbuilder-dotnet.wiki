@@ -8,7 +8,7 @@ The SDK defines a _bot adapter_ object that can communicate with a user over var
 Your application should pass an incoming request as an activity, with associated authentication information, to the adapter.
 The adapter handles authentication, processes the activity, and sends any outbound activities through a connector back to the channel.
 
-You can connect your bot to your business logic using a _receive_ callback method. Your bot can optionally send activities back to the caller. The adapter sends this information to callback URL provided by the channel.
+You can connect your bot to your business logic using a _receive_ callback method. Your bot can optionally send activities back to the caller. The adapter sends this information to a callback URL provided by the channel.
 
 Note: Your application and the adapter will handle requests asynchronously; however, your business logic does not need to be request-response driven.
 
@@ -22,7 +22,7 @@ Use middleware to add reusable, application-independent components to your appli
 - The SDK provides some predefined middleware, but you can define your own.
 
 The SDK is designed around middleware that represents application-independent components, such as:
-- State managers that persist and restore state information on the context object. The SDK includes conversation and user state managers.
+- State middleware that persist and restore state information on the context object. The SDK includes conversation and user state middleware.
 - Intent recognizers that analyze user messages to extrapolate the user's _intent_. The SDK includes LUIS, QnA Maker, and RegEx recognizers.
 - Translation middleware that can recognize the input language and translate to another language, such as one that your application understands.
 
