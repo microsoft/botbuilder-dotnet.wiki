@@ -39,6 +39,7 @@ var activity = MessageFactory.Attachment(
     new HeroCard(
         title: "White T-Shirt",
         images: new CardImage[] { new CardImage(url: "imageUrl.png") },
+        buttons: new CardAction[]
         {
             new CardAction(title: "buy", type: ActionTypes.ImBack, value: "buy")
         })
