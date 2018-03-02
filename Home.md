@@ -83,7 +83,7 @@ namespace Microsoft.Bot.Samples
     }
 }
 ```
-Create a `Controllers` folder, and create a `MessagesController.cs` class file within the ne folder.
+Create a `Controllers` folder, and create within it a `MessagesController.cs` class file.
 Update the file to this:
 ```csharp
 using Microsoft.AspNetCore.Mvc;
