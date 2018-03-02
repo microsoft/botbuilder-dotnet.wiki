@@ -19,8 +19,8 @@ using Microsoft.Bot.Schema;
 var activity = MessageFactory.Attachment(
     new Attachment()
     {
-        ContentUrl = "http://example.com/sample.jpg",
-        ContentType = "image/jpg"
+        ContentUrl = "imageUrl.png",
+        ContentType = "image/png"
     });
 
 // Send the activity as a reply to the user.
@@ -38,8 +38,8 @@ using Microsoft.Bot.Schema;
 var activity = MessageFactory.Attachment(
     new HeroCard(
         title: "White T-Shirt",
-        images: new CardImage[] { new CardImage(url: "https://example.com/whiteShirt.jpg") },
-        buttons: new CardAction[] { new CardAction(title: "buy") })
+        images: new CardImage[] { new CardImage(url: "imageUrl.png") },
+        buttons: new CardAction[] { new CardAction(title: "buy", type: ActionTypes.ImBack, value: "buy") })
     .ToAttachment());
 
 // Send the activity as a reply to the user.
@@ -59,18 +59,18 @@ var activity = MessageFactory.Carousel(
     {
         new HeroCard(
             title: "title1",
-            images: new CardImage[] { new CardImage(url: "imageUrl1") },
-            buttons: new CardAction[] { new CardAction(title: "button1") })
+            images: new CardImage[] { new CardImage(url: "imageUrl1.png") },
+            buttons: new CardAction[] { new CardAction(title: "button1", type: ActionTypes.ImBack, value: "item1") })
         .ToAttachment(),
         new HeroCard(
             title: "title2",
-            images: new CardImage[] { new CardImage(url: "imageUrl2") },
-            buttons: new CardAction[] { new CardAction(title: "button2") })
+            images: new CardImage[] { new CardImage(url: "imageUrl2.png") },
+            buttons: new CardAction[] { new CardAction(title: "button2", type: ActionTypes.ImBack, value: "item1") })
         .ToAttachment(),
         new HeroCard(
             title: "title3",
-            images: new CardImage[] { new CardImage(url: "imageUrl2") },
-            buttons: new CardAction[] { new CardAction(title: "button3") })
+            images: new CardImage[] { new CardImage(url: "imageUrl3.png") },
+            buttons: new CardAction[] { new CardAction(title: "button3", type: ActionTypes.ImBack, value: "item1") })
         .ToAttachment()
     });
 
@@ -86,11 +86,13 @@ using Microsoft.Bot.Builder;
 using Microsoft.Bot.Schema;
 
 // Create the activity and add suggested actions.
-var activity = MessageFactory.SuggestedActions(new CardAction[] {
-    new CardAction(type: "imBack", text: "red", title: "red"),
-    new CardAction(type: "imBack", text: "green", title: "green"),
-    new CardAction(type: "imBack", text: "blue", title: "blue")
-});
+var activity = MessageFactory.SuggestedActions(
+    new CardAction[]
+    {
+        new CardAction(title: "red", type: ActionTypes.ImBack, value: "red"),
+        new CardAction( title: "green", type: ActionTypes.ImBack, value: "green"),
+        new CardAction(title: "blue", type: ActionTypes.ImBack, value: "blue")
+    }, text: "Choose a color");
 
 // Send the activity as a reply to the user.
 context.Reply(activity);
