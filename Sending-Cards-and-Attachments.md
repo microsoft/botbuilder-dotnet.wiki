@@ -39,7 +39,9 @@ var activity = MessageFactory.Attachment(
     new HeroCard(
         title: "White T-Shirt",
         images: new CardImage[] { new CardImage(url: "imageUrl.png") },
-        buttons: new CardAction[] { new CardAction(title: "buy", type: ActionTypes.ImBack, value: "buy") })
+        {
+            new CardAction(title: "buy", type: ActionTypes.ImBack, value: "buy")
+        })
     .ToAttachment());
 
 // Send the activity as a reply to the user.
@@ -60,17 +62,26 @@ var activity = MessageFactory.Carousel(
         new HeroCard(
             title: "title1",
             images: new CardImage[] { new CardImage(url: "imageUrl1.png") },
-            buttons: new CardAction[] { new CardAction(title: "button1", type: ActionTypes.ImBack, value: "item1") })
+            buttons: new CardAction[]
+            {
+                new CardAction(title: "button1", type: ActionTypes.ImBack, value: "item1")
+            })
         .ToAttachment(),
         new HeroCard(
             title: "title2",
             images: new CardImage[] { new CardImage(url: "imageUrl2.png") },
-            buttons: new CardAction[] { new CardAction(title: "button2", type: ActionTypes.ImBack, value: "item1") })
+            buttons: new CardAction[]
+            {
+                new CardAction(title: "button2", type: ActionTypes.ImBack, value: "item2")
+            })
         .ToAttachment(),
         new HeroCard(
             title: "title3",
             images: new CardImage[] { new CardImage(url: "imageUrl3.png") },
-            buttons: new CardAction[] { new CardAction(title: "button3", type: ActionTypes.ImBack, value: "item1") })
+            buttons: new CardAction[]
+            {
+                new CardAction(title: "button3", type: ActionTypes.ImBack, value: "item3")
+            })
         .ToAttachment()
     });
 
