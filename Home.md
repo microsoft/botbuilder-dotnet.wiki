@@ -106,7 +106,7 @@ namespace Microsoft.Bot.Samples
             this._adapter = adapter;
         }
 
-        public Task OnReceiveActivity(IBotContext context)
+        public Task ReceiveCallback(IBotContext context)
         {
             if (context.Request.Type is ActivityTypes.Message)
             {
@@ -123,7 +123,7 @@ namespace Microsoft.Bot.Samples
             {
                 await _adapter.ProcessActivity(
                     this.Request.Headers["Authorization"].FirstOrDefault(),
-                    activity, OnReceiveActivity);
+                    activity, ReceiveCallback);
                 return this.Ok();
             }
             catch (UnauthorizedAccessException)
