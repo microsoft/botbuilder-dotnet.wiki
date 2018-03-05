@@ -47,25 +47,33 @@ private Task BotReceiveHandler(IBotContext context, MiddlewareSet.NextDelegate n
 You can find the complete source code [here](https://github.com/Microsoft/botbuilder-dotnet/tree/master/samples/Microsoft.Bot.Samples.Ai.Luis).
 
 ## Using QnA Maker
-First, add the `QnAMaker` middleware that is bound to your knowledge base.
+First, add `QnAMakerMiddleware` that is bound to your knowledge base in the MessagesController.cs file.
 
 ```csharp
 using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.Adapters;
 using Microsoft.Bot.Builder.Ai;
 using Microsoft.Bot.Builder.BotFramework;
 using Microsoft.Bot.Schema;
 
-var qnaOptions = new QnAMakerOptions
-     {
-          // add subscription key and knowledge base id
-          SubscriptionKey = "<Key>",
-          KnowledgeBaseId = "<Id>"
-     };
+private static readonly HttpClient _httpClient = new HttpClient();
+static BotFrameworkAdapter adapter;
 
-var bot = new Builder.Bot(new BotFrameworkAdapter(configuration))
-         // add QnA middleware 
-         .Use(new QnAMaker(qnaOptions))
-         .OnReceive(BotReceiveHandler);
+public MessagesController(IConfiguration configuration)
+{
+    if (adapter == null)
+    {
+        var qnaOptions = new QnAMakerMiddlewareOptions
+        {
+            // add subscription key and knowledge base id
+            SubscriptionKey = "<Key>",
+            KnowledgeBaseId = "<Id>"
+        };
+        adapter = new BotFrameworkAdapter(new ConfigurationCredentialProvider(configuration))
+            // add QnA middleware 
+            .Use(new QnAMakerMiddleware(qnaOptions, _httpClient));
+    }
+}
 ```
 
 The bot will query the knowledge base for every message received from a user. If a match is found, it is placed in the `context` object's `Responses` property:
