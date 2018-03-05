@@ -9,7 +9,7 @@ The adapter handles authentication, processes the activity, and sends any outbou
 
 Note: Your application and the adapter will handle requests asynchronously; however, your business logic does not need to be request-response driven.
 
-## Middleware
+### Middleware
 Middleware provides the ability to add reusable components to your application.
 - You add middleware to the adapter at initialization time.
 - The adapter processes activities through its middleware layers.
@@ -23,7 +23,7 @@ The SDK is designed around middleware that represents application-independent co
 - Intent recognizers that analyze user messages to extrapolate the user's _intent_. The SDK includes LUIS, QnA Maker, and RegEx recognizers.
 - Translation middleware that can recognize the input language and translate to another language, such as one that your application understands.
 
-## Pipelines
+### Pipelines
 When the adapter receives an activity, it creates a context object and calls middleware via the following pipelines:
 1.	Context created – adds information to the context object and performs other pre-processing.
 2.	Receive activity – processes the request and can create responses.
