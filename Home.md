@@ -145,5 +145,5 @@ Now start your bot (with or without debugging).
 
 To interact with your bot:
 - Download the [Bot Framework Emulator](https://github.com/Microsoft/BotFramework-Emulator).
-- The start the emulator, connect to your bot, and say "hello" and the bot will respond with "Hello World" to every message.
+- Start the emulator and connect to your bot. Say "hello", and the bot will respond with "Hello World" to every message.
 - Use the localhost port number from the previous step to connect your bot while it is running locally. 
