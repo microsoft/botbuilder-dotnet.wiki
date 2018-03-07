@@ -9,7 +9,7 @@ You can find these packages on [NuGet](https://www.nuget.org/), or to build them
 
 ### Create a "Hello World" bot
 
-Create a new ASP.NET Core Web Application:
+In Visual Studio, create a new ASP.NET Core Web Application:
 - Target **.NET Core ASP.NET Core 2.0**.
 - Pick the **Empty** project template.
 - Select **No Authentication**.
