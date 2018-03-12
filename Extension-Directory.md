@@ -4,7 +4,8 @@ The Bot Builder SDK takes a layered approach to bot development. A small core pr
 
 ## Adapters
 
-- **Microsoft.Bot.Builder.BotFramework** - Contains an adapter for connecting to the Microsoft Bot Framework and the Bot Framework Emulator.
+- **Microsoft.Bot.Builder.Core** - Contains **ConsoleAdapter** for using console, *TestAdapter* for writing unit tests.
+- **Microsoft.Bot.Builder** - Contains **BotFrameworkAdapter** for connecting to the Microsoft Bot Framework and the Bot Framework Emulator over HTTP
 
 ## Analytics
 
