@@ -16,7 +16,7 @@ In Visual Studio, create a new ASP.NET Core Web Application:
 
 **Note**: The locally built packages and the ones published to NuGet are sometimes out of sync. This "Hello World" bot uses the NuGet packages.
 
-[Add references](https://docs.microsoft.com/en-us/nuget/tools/package-manager-ui) to the `Microsoft.Bot.Builder.Integration.AspNet.Core` package. This is a prerelease package and includes references to other Botbuilder packages that you will need:
+[Add a reference](https://docs.microsoft.com/en-us/nuget/tools/package-manager-ui) to the `Microsoft.Bot.Builder.Integration.AspNet.Core` package. This is a prerelease package and includes references to other Botbuilder packages that you will need:
 
 ```text
 Microsoft.Bot.Builder
