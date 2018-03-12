@@ -566,5 +566,4 @@ private Task NumberValidator(IBotContext context, NumberResult<int> result)
 
     return Task.CompletedTask;
 }
-}
 ```
