@@ -16,7 +16,7 @@ In Visual Studio, create a new ASP.NET Core Web Application:
 
 **Note**: The locally built packages and the ones published to NuGet are sometimes out of sync. This "Hello World" bot uses locally built packages.
 
-Add references to the following packages.
+[Add references](https://docs.microsoft.com/en-us/nuget/tools/package-manager-ui) to the following packages.
 
 ```text
 Microsoft.Bot.Builder
