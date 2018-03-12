@@ -14,15 +14,13 @@ In Visual Studio, create a new ASP.NET Core Web Application:
 - Pick the **Empty** project template.
 - Select **No Authentication**.
 
-**Note**: The locally built packages and the ones published to NuGet are sometimes out of sync. This "Hello World" bot uses locally built packages.
+**Note**: The locally built packages and the ones published to NuGet are sometimes out of sync. This "Hello World" bot uses the NuGet packages.
 
-[Add references](https://docs.microsoft.com/en-us/nuget/tools/package-manager-ui) to the following packages.
+[Add references](https://docs.microsoft.com/en-us/nuget/tools/package-manager-ui) to the `Microsoft.Bot.Builder.Integration.AspNet.Core` package. This is a prerelease package and includes references to other Botbuilder packages that you will need:
 
 ```text
 Microsoft.Bot.Builder
 Microsoft.Bot.Builder.Core
-Microsoft.Bot.Builder.Integration.AspNet.Core
-Microsoft.Bot.Builder.Integration.AspNet.WebApi
 Microsoft.Bot.Connector
 Microsoft.Bot.Schema
 ```
