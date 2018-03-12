@@ -111,7 +111,7 @@ if (myResult.Succeeded())
 In some cases, as with **ConfirmPrompt**, there is no *Value* field, and the result of the validation is stored in a different field:
 
 ```csharp
-var myResult = myConfirmPromptObject.Recognize(context);
+var myResult = await myConfirmPromptObject.Recognize(context);
 if (myResult.Succeeded())
 {
     bool theValue = myConfirmResult.Confirmation;
