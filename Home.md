@@ -14,11 +14,15 @@ In Visual Studio, create a new ASP.NET Core Web Application:
 - Pick the **Empty** project template.
 - Select **No Authentication**.
 
-Add [references](https://docs.microsoft.com/en-us/nuget/tools/package-manager-ui) to the following packages. Note that these are prerelease packages, so select **Include prerelease** and use the v4.0.0 alpha packages.
+**Note**: The locally built packages and the ones published to NuGet are sometimes out of sync. This "Hello World" bot uses locally built packages.
+
+Add references to the following packages.
 
 ```text
 Microsoft.Bot.Builder
 Microsoft.Bot.Builder.Core
+Microsoft.Bot.Builder.Integration.AspNet.Core
+Microsoft.Bot.Builder.Integration.AspNet.WebApi
 Microsoft.Bot.Connector
 Microsoft.Bot.Schema
 ```
@@ -30,16 +34,17 @@ Update the `Startup.cs` file to this:
 ```csharp
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Bot.Builder.Adapters;
 using Microsoft.Bot.Builder.BotFramework;
+using Microsoft.Bot.Builder.Integration.AspNet.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace Microsoft.Bot.Samples
 {
     public class Startup
     {
+        public IConfiguration Configuration { get; }
+
         public Startup(IHostingEnvironment env)
         {
             var builder = new ConfigurationBuilder()
@@ -50,26 +55,18 @@ namespace Microsoft.Bot.Samples
             Configuration = builder.Build();
         }
 
-        public IConfigurationRoot Configuration { get; }
-
-        // This method gets called by the runtime.
-        // Use this method to add services to the container.
+        // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddSingleton(_ => Configuration);
-            services.AddMvc();
-
-            services.AddSingleton<BotFrameworkAdapter>(_ =>
+            services.AddBot<HelloBot>(options =>
             {
-                return new BotFrameworkAdapter(
-                    new ConfigurationCredentialProvider(Configuration));
+                options.CredentialProvider = new ConfigurationCredentialProvider(Configuration);
             });
         }
 
-        // This method gets called by the runtime.
-        // Use this method to configure the HTTP request pipeline.
-        public void Configure(
-            IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory)
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        public void Configure(IApplicationBuilder app, IHostingEnvironment env)
         {
             if (env.IsDevelopment())
             {
@@ -78,35 +75,23 @@ namespace Microsoft.Bot.Samples
 
             app.UseDefaultFiles();
             app.UseStaticFiles();
-            app.UseMvc();
+            app.UseBotFramework();
         }
     }
 }
 ```
-Create a `Controllers` folder, and create within it a `MessagesController.cs` class file.
+Create a `HelloBot.cs` class file.
 Update the file to this:
 ```csharp
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Bot.Builder;
-using Microsoft.Bot.Builder.Adapters;
 using Microsoft.Bot.Schema;
-using System;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace Microsoft.Bot.Samples
 {
-    [Route("api/[controller]")]
-    public class MessagesController : Controller
+    public class HelloBot : IBot
     {
-        protected readonly BotFrameworkAdapter _adapter;
-
-        public MessagesController(BotFrameworkAdapter adapter)
-        {
-            this._adapter = adapter;
-        }
-
-        public Task ReceiveCallback(IBotContext context)
+        public Task OnReceiveActivity(IBotContext context)
         {
             if (context.Request.Type is ActivityTypes.Message)
             {
@@ -114,26 +99,6 @@ namespace Microsoft.Bot.Samples
             }
 
             return Task.CompletedTask;
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Post([FromBody]Activity activity)
-        {
-            try
-            {
-                await _adapter.ProcessActivity(
-                    this.Request.Headers["Authorization"].FirstOrDefault(),
-                    activity, ReceiveCallback);
-                return this.Ok();
-            }
-            catch (UnauthorizedAccessException)
-            {
-                return this.Unauthorized();
-            }
-            catch (InvalidOperationException e)
-            {
-                return this.NotFound(e.Message);
-            }
         }
     }
 }
