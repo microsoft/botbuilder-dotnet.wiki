@@ -89,9 +89,8 @@ public async Task OnReceiveActivity(IBotContext context)
 }
 ```
 
-> **NOTE**
->
-> Any asynchromous method call (one that uses **await**) must be used from within a method marked **async**. Calls using objects from the Prompts library are asynchronous, so must be used from within an **async** method. **OnReceiveActivity** itself is normally an **async** method; if you use a helper method, as in the examples below, be sure to specify it as **async**.
+> **NOTE**  
+> Any asynchromous method call (one that uses **await**) must be used from within a method marked **async** that returns **void** or **Task**. Calls using objects from the Prompts library are asynchronous, so must be used from within an **async** method. **OnReceiveActivity** itself is normally an **async** method; if you use a helper method, as in the examples below, be sure to specify it as **async** with a return type of **void** (or **Task**).
 
 To use a prompt from the Prompts library, you create a prompt object. You then prompt the user with the **Prompt** method, providing the context object and the wording of your prompt:
 
@@ -121,8 +120,7 @@ if (myResult.Succeeded())
 
 The Prompts library contains many useful classes for common prompting situations. We'll look at several of them.
 
-> **NOTE**
->
+> **NOTE**  
 > A useful technique is to define a helper class, basically a two-element class that includes:
 >
 > * A boolean flag (*Prompted*) to track whether the prompt has been given to the user
@@ -255,8 +253,7 @@ private async void GetConfirmationUsingPrompt(IBotContext context)
 
 Use **PhoneNumberPrompt.Prompt()** to ask the user for a telephone number. On the next response from the user, use **PhoneNumberPrompt.Recognize()** to verify that the response was recognized as a valid possible phone number. If so, **result.Succeeded()** returns **true** and you can store the value from *result.Value*. If **result.Succeeded()** returns **false**, then **PhoneNumberPrompt.Recognize()** did not recognize the user's message as a valid phone number format. In this sample, the bot replies that it didn't understand and reprompts the user for a phone number.
 
-> **NOTE**
->
+> **NOTE**  
 > The telephone number is returned as a `string` and not as a numeric type such as `int` or `long`.
 
 ```csharp
