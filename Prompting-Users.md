@@ -20,7 +20,7 @@ First, let's examine a typical conversation flow between bot and user.
 
 Many bot conversations involve the bot asking for information and the user providing it. For example, the bot may prompt the user with a question such as, "What is your name?", and the user responds with their name. Such *prompt-driven conversations* tend to follow a predictable flow and are easy to follow.
 
-Suppose you want your bot to ask a user's name, then their telephone number. This is simple enough, using the context object. First the name:
+Suppose you want your bot to ask a user's name, then their telephone number. This is simple enough using the context object. First the name:
 
 ```csharp
 context.Reply("Hello. What's your name?");
@@ -32,24 +32,24 @@ Then the phone number:
 context.Reply("What's your telephone number?");
 ```
 
-But keeping track of which question has been asked and which is being answered can be challenging. A common and very useful way to track such a conversation is to use a flag to mark where you are in the conversation. When the flag is **false**, the question has not been asked yet; when **true**, the question has been asked, and the next response should contain the answer.
+But keeping track of which question has been asked and which is being answered can be challenging. A common way to track such a conversation is to use a flag to mark where you are in the conversation. When the flag is **false**, the question has not been asked yet; when **true**, the question has been asked, and the next response should contain the answer.
 
 ```csharp
 // GetValue("name") represents some function that returns a state variable telling
 // whether we have asked for the user's name yet.
-bool haveAskedName = GetValue("name");
+bool haveAskedNameFlag = GetValue("name");
 
 MyBotMethod(IBotContext context)
 {
-    if(haveAskedName == false)
+    if(haveAskedNameFlag == false)
     {
         // Ask for the name.
         context.Reply("Hello. What's your name?");
 
         // Set flag to show we've asked for the name. We might save this out so the
-        // next context object can pick it up in the haveAskedName definition at the
-        // top.
-        haveAskedName = true;
+        // next context object can pick it up in the bool haveAskedName assignment
+        // at the top.
+        haveAskedNameFlag = true;
     }
     else
     {
@@ -72,7 +72,7 @@ The Prompts library makes it easier to ask prompting questions, then recognize a
 using Microsoft.Bot.Builder.Prompts;
 ```
 
-Typically, you put the prompting logic in the bot object's **OnReceiveActivity** method as defined by the **IBotContext** interface (or in a helper method called from within **OnReceiveActivity**).
+Typically, you put the prompting logic in the bot object's **OnReceiveActivity** method as defined by the **IBotContext** interface, or in a helper method called from within **OnReceiveActivity**.
 
 ```csharp
 public async Task OnReceiveActivity(IBotContext context)
@@ -90,7 +90,7 @@ public async Task OnReceiveActivity(IBotContext context)
 ```
 
 > **NOTE**  
-> Any asynchromous method call (one that uses **await**) must be used from within a method marked **async** that returns **void** or **Task**. Calls using objects from the Prompts library are asynchronous, so must be used from within an **async** method. **OnReceiveActivity** itself is normally an **async** method; if you use a helper method, as in the examples below, be sure to specify it as **async** with a return type of **void** (or **Task**).
+> Any asynchronous method call (one that uses **await**) must be used from within a method marked **async** that returns **void** or **Task**. Calls using objects from the Prompts library are asynchronous, so they must be used from within an **async** method. **OnReceiveActivity** itself is normally an **async** method; if you use a helper method, as in the examples below, be sure to specify it as **async** with a return type of **void** or **Task**.
 
 To use a prompt from the Prompts library, you create a prompt object. You then prompt the user with the **Prompt** method, providing the context object and the wording of your prompt:
 
@@ -98,7 +98,7 @@ To use a prompt from the Prompts library, you create a prompt object. You then p
 await myPromptObject.Prompt(context, "Hello. What's your name?");
 ```
 
-To receive input from the response to the prompt, use your prompts object's **Recognize** method to get a result. If that result is successful, you can read the validated response value, typically from the *Value* field:
+To receive input from the response to the prompt, use your prompts object's **Recognize** method to get a result. If that result is successful, you can read the recognized response value, typically from the *Value* field:
 
 ```csharp
 var myResult = await myPromptObject.Recognize(context);
@@ -108,7 +108,7 @@ if (myResult.Succeeded())
 }
 ```
 
-In some cases, as with **ConfirmPrompt**, there is no *Value* field, and the result of the validation is stored in a different field:
+In some cases, as with **ConfirmPrompt**, there is no *Value* field, and the validated result is stored in a different field:
 
 ```csharp
 var myResult = await myConfirmPromptObject.Recognize(context);
@@ -127,10 +127,8 @@ The Prompts library contains many useful classes for common prompting situations
 > * A value field (*Value*) to hold the value returned from the user
 >
 > We will use this strategy in each example.
->
-> (If you are using middleware to track state, derive your helper class from **StoreItem**, defined in `IStorage.cs`. For the purpose of these examples, we will assume such state middleware is being used, and derive the helper class from **StoreItem**.)
 
-The following examples store the flag and value object as a **static** class field for the sake of convenience. For production, you want the flag to persist for the duration of the conversation, and you may want the value to be stored permanently.<!-- To persist values, use [Storage middleware]().-->
+The following examples store the flag and value object as a **static** class field for the sake of convenience. For production, you should persist the flag for the duration of the conversation, and you may want to permanently store the value.
 
 ### TextPrompt
 
@@ -140,7 +138,7 @@ Use **TextPrompt.Prompt()** to ask the user for a text value. On the next respon
 
 ```csharp
 // Internal helper class.
-private class PromptTextState : StoreItem
+private class PromptTextState
 {
     public bool Prompted { get; set; } = false;
     public string Value { get; set; } = string.Empty;
@@ -170,7 +168,7 @@ private async void GetTextUsingPrompt(IBotContext context)
     }
     else
     {
-        // We have prompted, so we assume the user has entered their name.
+        // We have prompted, so we assume the user has entered some text.
         // Check that the result succeeded validation.
         TextResult result = await textPrompt.Recognize(context);
         if (result.Succeeded())
@@ -194,13 +192,12 @@ private async void GetTextUsingPrompt(IBotContext context)
 
 Use **ConfirmPrompt.Prompt()** to ask the user for a boolean value. On the next response from the user, use **ConfirmPrompt.Recognize()** to verify that the response contains a recognizable boolean value. If so, **result.Succeeded()** returns **true** and you can store the boolean value, which is found in *result.Confirmation*. If **result.Succeeded()** returns **false**, then **ConfirmPrompt.Recognize()** did not recognize the user's message as a boolean value. In this sample, the bot replies that it didn't understand and reprompts the user for a boolean value.
 
-> **NOTE**
->
+> **NOTE**  
 > The value of *result.Confirmation* is meaningful only when **result.Succeeded()** returns **true**. Whenever **result.Succeeded()** returns **false**, *result.Confirmation* will always have the default value of **false**.
 
 ```csharp
 // Internal helper class
-private class PromptConfirmState : StoreItem
+private class PromptConfirmState
 {
     public bool Prompted { get; set; } = false;
     public bool? Value { get; set; } = null;
@@ -230,7 +227,7 @@ private async void GetConfirmationUsingPrompt(IBotContext context)
     }
     else
     {
-        // We have prompted, so we assume the user has entered their name.
+        // We have prompted, so we assume the user has entered a boolean value.
         // Check that the result succeeded validation.
         ConfirmResult result = await confirmPrompt.Recognize(context);
         if (result.Succeeded())
@@ -258,7 +255,7 @@ Use **PhoneNumberPrompt.Prompt()** to ask the user for a telephone number. On th
 
 ```csharp
 // Internal helper class
-private class PromptPhoneState : StoreItem
+private class PromptPhoneState
 {
     public bool Prompted { get; set; } = false;
     public string Value { get; set; } = string.Empty;
@@ -288,7 +285,7 @@ private async void GetPhoneUsingPrompt(IBotContext context)
     }
     else
     {
-        // We have prompted, so we assume the user has entered their name.
+        // We have prompted, so we assume the user has entered their phone number.
         // Check that the result succeeded validation.
         TextResult result = await phonePrompt.Recognize(context);
         if (result.Succeeded())
@@ -307,13 +304,17 @@ private async void GetPhoneUsingPrompt(IBotContext context)
 ```
 
 ### NumberPrompt
-The **NumberPrompt** class validates that the incoming message includes a valid number. Numbers can be either numerical (such as 1, -47, and 20,000) or words (such as "one hundred and fifty-seven").
+The **NumberPrompt** class validates that the incoming message includes a valid number. Numbers can be either numerical (such as 1, -47.3, and 20,000) or words (such as "one hundred and fifty-seven").
+
+> **NOTE**  
+> **NumberPrompt** is a generic method, and can be used to prompt for either integer (`int`) or floating point (`float`) values. The sample below prompts for an `int` value.
+<!-- I tried uint, long, double, and decimal. None worked. They all compiled and ran, but no numbers were recognized, even simple integers, when using one of those four types. -->
 
 Use **NumberPrompt.Prompt()** to ask the user for a numeric value. On the next response from the user, use **NumberPrompt.Recognize()** to verify that the response was recognized as a valid number. If so, **result.Succeeded()** returns **true** and you can store the value from *result.Value*. If **result.Succeeded()** returns **false**, then **NumberPrompt.Recognize()** did not recognize the user's message as a valid number. In this sample, the bot replies that it didn't understand and reprompts the user for a number.
 
 ```csharp
 // Internal helper class
-private class PromptNumberState : StoreItem
+private class PromptNumberState
 {
     public bool Prompted { get; set; } = false;
     public int? Value { get; set; } = null;
@@ -369,10 +370,10 @@ Use **AgePrompt.Prompt()** to ask the user for their age. On the next response f
 
 ```csharp
 // Internal helper class
-private class PromptAgeState : StoreItem
+private class PromptAgeState
 {
     public bool Prompted { get; set; } = false;
-    public float Age { get; set; } = float.NaN;
+    public float? Age { get; set; } = null;
     public string Unit { get; set; } = null;
     public string Text { get; set; } = null;
 }
@@ -426,11 +427,14 @@ private async void GetUserAgeUsingPrompt(IBotContext context)
 
 The **RangePrompt** class validates that the incoming message includes a valid range of numbers. Ranges can be "between one and eight," "between 218 and -17," and "between -100 and one hundred."
 
+> **NOTE**  
+> **RangePrompt** is a generic method. The sample below prompts for a `float` value.
+
 Use **RangePrompt.Prompt()** to ask the user for a range of numbers. On the next response from the user, use **RangePrompt.Recognize()** to verify that the response was recognized as a valid range. If so, **result.Succeeded()** returns **true** and you can store the value from *result.Value*. If **result.Succeeded()** returns **false**, then **RangePrompt.Recognize()** did not recognize the user's message as a valid range. In this sample, the bot replies that it didn't understand and reprompts the user for their range.
 
 ```csharp
 // Internal helper class
-private class PromptRangeState : StoreItem
+private class PromptRangeState
 {
     public bool Prompted { get; set; } = false;
     public float Start { get; set; }
@@ -488,13 +492,13 @@ private async void GetUserRangeUsingPrompt(IBotContext context)
 
 ### Custom validator
 
-The **Prompt** class allows for custom validation methods to enhance the validation provided by the existing **Prompt** classes. Custom validation can be written for any custom purpose, such as to validate credit card numbers or part numbers, or to check that responses are within a specific character limit. The validator method is passed into the prompt object constructor as a callback for the prompt validator to use.
+The **Prompt** class allows for custom validation methods to enhance the validation provided by the existing **Prompt** classes. Custom validation can be written for any purpose, such as to validate credit card numbers or part numbers, or to check that responses are within a specific character limit. The validator method (called **NumberValidator** in this sample) is passed into the prompt object constructor as a callback for the prompt validator to use.
 
-In this sample, the **NumberPrompt** class verifies that a valid number was entered. Then it checks that the number is between one and ten. If the number is too big or too small, or if the user entered something other than a number, we send an appropriate error message to the user and ask them to enter a number again.
+In this sample, the **NumberPrompt** class verifies that a valid number was entered. Then the validator checks that the number is between one and ten. If the number is too big or too small, or if the user entered something other than a number, we send an appropriate error message to the user and ask them to enter a number again.
 
 ```csharp
 // Internal helper class
-public class PromptNumberState : StoreItem
+public class PromptNumberState
 {
     public bool Prompted { get; set; } = false;
     public int? Value { get; set; } = null;
@@ -534,11 +538,11 @@ private async void GetCustomNumberUsingPrompt(IBotContext context)
             context.Reply($"You entered {numberData.Value}.");
         }
         // Otherwise, the number was unrecognizable or out of range. Specify the error and ask again.
-        else if (result.Status == RecognitionStatus.TooSmall)
+        else if (result.Status == PromptStatus.TooSmall)
         {
             await numberPrompt.Prompt(context, $"The number {result.Value} was too small. Please enter a number between 1 and 10.");
         }
-        else if (result.Status == RecognitionStatus.TooBig)
+        else if (result.Status == PromptStatus.TooBig)
         {
             await numberPrompt.Prompt(context, $"The number {result.Value} was too big. Please enter a number between 1 and 10.");
         }
@@ -550,15 +554,16 @@ private async void GetCustomNumberUsingPrompt(IBotContext context)
     }
 }
 
+// This is our custom validator that we passed into the NumberPrompt constructor
 private Task NumberValidator(IBotContext context, NumberResult<int> result)
 {
     if (result.Value < 1)
     {
-        result.Status = RecognitionStatus.TooSmall;
+        result.Status = PromptStatus.TooSmall;
     }
     else if (result.Value > 10)
     {
-        result.Status = RecognitionStatus.TooBig;
+        result.Status = PromptStatus.TooBig;
     }
 
     return Task.CompletedTask;
