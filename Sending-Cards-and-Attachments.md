@@ -3,16 +3,26 @@ The class is task oriented.
 <!--Both classes are task oriented and designed to be used in concert.-->
 
 
-- [Sending an Image](#sending-an-image)
-- [Sending a HeroCard with Buttons](#sending-a-herocard-with-buttons)
-- [Sending a Carousel of Cards](#sending-a-carousel-of-cards)
-- [Sending Suggested Actions](#sending-suggested-actions)
+- [Sending an image](#sending-an-image)
+- [Sending a HeroCard with buttons](#sending-a-herocard-with-buttons)
+- [Sending a carousel of cards](#sending-a-carousel-of-cards)
+- [Sending suggested actions](#sending-suggested-actions)
+- [Sending Adaptive Cards](#sending-adaptive-cards)
 
-### Sending an Image
+## NuGet packages
+
+[Add a reference](https://docs.microsoft.com/en-us/nuget/tools/package-manager-ui) to prerelease version `4.0.0-alpha2018031301` of the following NuGet packages:
+- `Microsoft.Bot.Builder.Integration.AspNet.Core`
+- `Microsoft.Bot.Builder.Core.Extensions`
+
+> **Note**: To use Adaptive Cards, you will also need to reference the `Microsoft.AdaptiveCards` NuGet package.
+
+## Sending an image
 To send the user a single piece of content like an image or a video, you can add an attachment to a message:
 
 ```csharp
 using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.Core.Extensions;
 using Microsoft.Bot.Schema;
 
 // Create the activity and add an attachment.
@@ -24,14 +34,15 @@ var activity = MessageFactory.Attachment(
     });
 
 // Send the activity as a reply to the user.
-context.Reply(activity);
+await context.SendActivity(activity);
 ```
 
-### Sending a HeroCard with Buttons
+## Sending a HeroCard with buttons
 To compose a message with a hero card and button, you can attach a `HeroCard` to a message:
 
 ```csharp
 using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.Core.Extensions;
 using Microsoft.Bot.Schema;
 
 // Create the activity and attach a Hero card.
@@ -46,14 +57,15 @@ var activity = MessageFactory.Attachment(
     .ToAttachment());
 
 // Send the activity as a reply to the user.
-context.Reply(activity);
+await context.SendActivity(activity);
 ```
 
-### Sending a Carousel of Cards
+## Sending a carousel of cards
 You can send a list of cards to the user that can be flipped through as a carousel:
 
 ```csharp
 using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.Core.Extensions;
 using Microsoft.Bot.Schema;
 
 // Create the activity and attach a set of Hero cards.
@@ -87,14 +99,15 @@ var activity = MessageFactory.Carousel(
     });
 
 // Send the activity as a reply to the user.
-context.Reply(activity);
+await context.SendActivity(activity);
 ```
 
-### Sending Suggested Actions
+## Sending suggested actions
 You can also create a message that contains a list of suggested actions (also known as "quick replies") that will be shown to the user for a single turn of the conversation:
 
 ```csharp
 using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.Core.Extensions;
 using Microsoft.Bot.Schema;
 
 // Create the activity and add suggested actions.
@@ -107,5 +120,42 @@ var activity = MessageFactory.SuggestedActions(
     }, text: "Choose a color");
 
 // Send the activity as a reply to the user.
-context.Reply(activity);
+await context.SendActivity(activity);
 ```
+
+## Sending Adaptive Cards
+You can also send an Adaptive Card as an attachment:
+
+```csharp
+using AdaptiveCards;
+using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.Core.Extensions;
+using Microsoft.Bot.Schema;
+
+// Create the activity and attach an Adaptive Card.
+var card = new AdaptiveCard();
+card.Body.Add(new TextBlock()
+{
+    Text = "<title>",
+    Size = TextSize.Large,
+    Wrap = true,
+    Weight = TextWeight.Bolder
+});
+card.Body.Add(new TextBlock() { Text = "<message text>", Wrap = true });
+card.Body.Add(new TextInput()
+{
+    Id = "Title",
+    Value = string.Empty,
+    Style = TextInputStyle.Text,
+    Placeholder = "Title",
+    IsRequired = true,
+    MaxLength = 50
+});
+card.Actions.Add(new SubmitAction() { Title = "Submit", DataJson = "{ Action:'Submit' }" });
+card.Actions.Add(new SubmitAction() { Title = "Cancel", DataJson = "{ Action:'Cancel'}" });
+var activity = MessageFactory.Attachment(new Attachment(AdaptiveCard.ContentType, content: card));
+
+// Send the activity as a reply to the user.
+await context.SendActivity(activity);
+```
+
