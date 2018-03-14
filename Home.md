@@ -6,7 +6,9 @@ Production bots should continue to be developed using the [v3 SDK](https://githu
 
 The Bot Builder SDK for .NET consists of a series of [packages](https://github.com/Microsoft/botbuilder-dotnet/tree/master/libraries).
 You can find these packages on [NuGet](https://www.nuget.org/), or to build them locally, see [Building the SDK](Building-the-SDK).
+
 ### Pre-requisite
+- Basic knowledge of [ASP.Net Core](https://docs.microsoft.com/aspnet/core/)
 - Install [Bot Framework Emulator](https://github.com/Microsoft/BotFramework-Emulator)
 
 ### Create a "Hello World" bot
