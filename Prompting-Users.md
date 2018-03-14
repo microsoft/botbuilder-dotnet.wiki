@@ -120,6 +120,8 @@ if (myConfirmResult.Succeeded())
 }
 ```
 
+Most of the Prompts library class constructors require a string that specifies a culture for the object. These can easily be specified using the **Culture** enumeration from the **Microsoft.Recognizers.Text** assembly; for example, **Culture.English**.
+
 The Prompts library contains many useful classes for common prompting situations. We'll look at several of them.
 
 > **NOTE**  
