@@ -23,13 +23,13 @@ Many bot conversations involve the bot asking for information and the user provi
 Suppose you want your bot to ask a user's name, then their telephone number. This is simple enough using the context object. First the name:
 
 ```csharp
-await context.SendActivity("Hello. What's your name?");
+context.SendActivity("Hello. What's your name?");
 ```
 
 Then the phone number:
 
 ```csharp
-await context.SendActivity("What's your telephone number?");
+context.SendActivity("What's your telephone number?");
 ```
 
 But keeping track of which question has been asked and which is being answered can be challenging. A common way to track such a conversation is to use a flag to mark where you are in the conversation. When the flag is **false**, the question has not been asked yet; when **true**, the question has been asked, and the next response should contain the answer.
@@ -39,7 +39,7 @@ But keeping track of which question has been asked and which is being answered c
 // whether we have asked for the user's name yet.
 bool haveAskedNameFlag = GetValue("name");
 
-MyBotMethod(IBotContext context)
+void MyBotMethod(IBotContext context)
 {
     if(haveAskedNameFlag == false)
     {
