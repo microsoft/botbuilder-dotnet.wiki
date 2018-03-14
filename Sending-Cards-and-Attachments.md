@@ -126,6 +126,8 @@ await context.SendActivity(activity);
 ## Sending Adaptive Cards
 You can also send an Adaptive Card as an attachment; however, only a few channels currently support Adaptive Cards.
 
+> **Note**: You should test this feature with the channels your bot will use to determine whether those channels support Adaptive Cards.
+
 ```csharp
 using AdaptiveCards;
 using Microsoft.Bot.Builder;
