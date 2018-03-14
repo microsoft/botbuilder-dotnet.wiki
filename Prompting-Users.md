@@ -44,7 +44,7 @@ void MyBotMethod(IBotContext context)
     if(haveAskedNameFlag == false)
     {
         // Ask for the name.
-        await context.SendActivity("Hello. What's your name?");
+        context.SendActivity("Hello. What's your name?");
 
         // Set flag to show we've asked for the name. We might save this out so the
         // next context object can pick it up in the bool haveAskedName assignment
@@ -57,7 +57,7 @@ void MyBotMethod(IBotContext context)
         var name = context.Request.AsMessageActivity().Text;
 
         // Ask for the phone number. You might want a flag to track this, too.
-        await context.SendActivity("What's your telephone number?");
+        context.SendActivity("What's your telephone number?");
     }
 }
 ```
