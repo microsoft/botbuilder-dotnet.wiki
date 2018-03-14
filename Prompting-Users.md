@@ -111,7 +111,7 @@ if (myResult.Succeeded())
 In some Prompts objects, as with **ConfirmPrompt**, there is no *Value* field, and the validated result is stored in a different field:
 
 ```csharp
-var confirmPromptObject = new ConfirmPrompt();
+var confirmPromptObject = new ConfirmPrompt(Culture.English);
 var myConfirmResult = await confirmPromptObject.Recognize(context);
 
 if (myConfirmResult.Succeeded())
