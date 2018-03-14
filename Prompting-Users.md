@@ -85,7 +85,7 @@ public async Task OnReceiveActivity(IBotContext context)
 
     // Other logic as needed
 
-    return Task.CompletedTask;
+    return;
 }
 ```
 
