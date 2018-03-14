@@ -4,8 +4,10 @@ Production bots should continue to be developed using the [v3 SDK](https://githu
 
 ## Getting Started
 
-The v4 SDK consists of a series of [packages](https://github.com/Microsoft/botbuilder-dotnet/tree/master/libraries).
+The Bot Builder SDK for .NET consists of a series of [packages](https://github.com/Microsoft/botbuilder-dotnet/tree/master/libraries).
 You can find these packages on [NuGet](https://www.nuget.org/), or to build them locally, see [Building the SDK](Building-the-SDK).
+### Pre-requisite
+- Install [Bot Framework Emulator](https://github.com/Microsoft/BotFramework-Emulator)
 
 ### Create a "Hello World" bot
 
@@ -107,6 +109,5 @@ Now start your bot (with or without debugging).
 - Note the localhost port number for the page. You will need this information to interact with your bot.
 
 To interact with your bot:
-- Download the [Bot Framework Emulator](https://github.com/Microsoft/BotFramework-Emulator).
-- Start the emulator and connect to your bot. Say "hello", and the bot will respond with "Hello World" to every message.
-- Use the localhost port number from the previous step to connect your bot while it is running locally. 
+- Start the emulator and connect it to your bot by entering the URL from the previous step. Your URL will look something like this: `http://localhost:portNumber/api/messages` 
+- Type "hello", and the bot will respond with "Hello World" to every message. 
