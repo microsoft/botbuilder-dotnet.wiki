@@ -1,6 +1,6 @@
 # Prompting users
 
-A conversation flow between a bot and a user typically involves asking (prompting) the user for information, validating the user's response, and then acting on that information. The Prompts library offers a convenient way to prompt the user for information, and then recognize and validate the response. This topic reviews how to use prompts to gather information from the user, then discusses using the Prompts library to help do this.
+A conversation flow between a bot and a user often involves asking (prompting) the user for information, validating the user's response, and then acting on that information. The Prompts library offers a convenient way to prompt the user for information, and then recognize and validate the response. This topic reviews how to use prompts to gather information from the user, then discusses using the Prompts library to help do this.
 
 ## Table of contents
 
@@ -18,18 +18,18 @@ A conversation flow between a bot and a user typically involves asking (promptin
 
 First, let's examine a typical conversation flow between bot and user.
 
-Many bot conversations involve the bot asking for information and the user providing it. For example, the bot may prompt the user with a question such as, "What is your name?", and the user responds with their name. Such *prompt-driven conversations* tend to follow a predictable flow and are easy to follow.
+Many bot conversations involve the bot asking for information and the user providing it. For example, the bot may prompt the user with a question such as, "What is your name?", and the user responds with their name. Such *prompt-driven conversations* tend to follow a predictable flow.
 
 Suppose you want your bot to ask a user's name, then their telephone number. This is simple enough using the context object. First the name:
 
 ```csharp
-context.Reply("Hello. What's your name?");
+await context.SendActivity("Hello. What's your name?");
 ```
 
 Then the phone number:
 
 ```csharp
-context.Reply("What's your telephone number?");
+await context.SendActivity("What's your telephone number?");
 ```
 
 But keeping track of which question has been asked and which is being answered can be challenging. A common way to track such a conversation is to use a flag to mark where you are in the conversation. When the flag is **false**, the question has not been asked yet; when **true**, the question has been asked, and the next response should contain the answer.
@@ -44,7 +44,7 @@ MyBotMethod(IBotContext context)
     if(haveAskedNameFlag == false)
     {
         // Ask for the name.
-        context.Reply("Hello. What's your name?");
+        await context.SendActivity("Hello. What's your name?");
 
         // Set flag to show we've asked for the name. We might save this out so the
         // next context object can pick it up in the bool haveAskedName assignment
@@ -57,7 +57,7 @@ MyBotMethod(IBotContext context)
         var name = context.Request.AsMessageActivity().Text;
 
         // Ask for the phone number. You might want a flag to track this, too.
-        context.Reply("What's your telephone number?");
+        await context.SendActivity("What's your telephone number?");
     }
 }
 ```
@@ -72,7 +72,7 @@ The Prompts library makes it easier to ask prompting questions, then recognize a
 using Microsoft.Bot.Builder.Prompts;
 ```
 
-Typically, you put the prompting logic in the bot object's **OnReceiveActivity** method as defined by the **IBotContext** interface, or in a helper method called from within **OnReceiveActivity**.
+Usually you put the prompting logic in the bot object's **OnReceiveActivity** method as defined by the **IBotContext** interface, or in a helper method called from within **OnReceiveActivity**.
 
 ```csharp
 public async Task OnReceiveActivity(IBotContext context)
@@ -90,7 +90,7 @@ public async Task OnReceiveActivity(IBotContext context)
 ```
 
 > **NOTE**  
-> Any asynchronous method call (one that uses **await**) must be used from within a method marked **async** that returns **void** or **Task**. Calls using objects from the Prompts library are asynchronous, so they must be used from within an **async** method. **OnReceiveActivity** itself is normally an **async** method; if you use a helper method, as in the examples below, be sure to specify it as **async** with a return type of **void** or **Task**.
+> Any asynchronous method call (one that uses **await**) must be used from within a method marked **async** that returns **void** or **Task**. Calls using objects from the Prompts library are asynchronous, so they must be used from within an **async** method. **OnReceiveActivity** itself is normally an **async** method. If you use a helper method instead of writing the code directly within **OnReceiveActivity**, as in the examples below, be sure to specify the helper method as **async** with a return type of **void** or **Task**.
 
 To use a prompt from the Prompts library, you create a prompt object. You then prompt the user with the **Prompt** method, providing the context object and the wording of your prompt:
 
@@ -108,11 +108,13 @@ if (myResult.Succeeded())
 }
 ```
 
-In some cases, as with **ConfirmPrompt**, there is no *Value* field, and the validated result is stored in a different field:
+In some Prompts objects, as with **ConfirmPrompt**, there is no *Value* field, and the validated result is stored in a different field:
 
 ```csharp
-var myResult = await myConfirmPromptObject.Recognize(context);
-if (myResult.Succeeded())
+var confirmPromptObject = new ConfirmPrompt();
+var myConfirmResult = await confirmPromptObject.Recognize(context);
+
+if (myConfirmResult.Succeeded())
 {
     bool theValue = myConfirmResult.Confirmation;
 }
@@ -128,7 +130,7 @@ The Prompts library contains many useful classes for common prompting situations
 >
 > We will use this strategy in each example.
 
-The following examples store the flag and value object as a **static** class field for the sake of convenience. For production, you should persist the flag for the duration of the conversation, and you may want to permanently store the value.
+The following examples store the helper object as a **static** class field for the sake of convenience. For production, you should persist the flag for the duration of the conversation, and you may want to permanently store the value.
 
 ### TextPrompt
 
@@ -175,7 +177,7 @@ private async void GetTextUsingPrompt(IBotContext context)
         {
             // Validation passed, so save the value and acknowledge getting it.
             textData.Value = result.Value;
-            context.Reply($"You entered: \"{textData.Value}\"");
+            await context.SendActivity($"You entered: \"{textData.Value}\"");
         }
         else
         {
@@ -234,7 +236,7 @@ private async void GetConfirmationUsingPrompt(IBotContext context)
         {
             // Validation passed, so save the value and acknowledge getting it.
             confirmData.Value = result.Confirmation;
-            context.Reply($"Confirmed: {confirmData.Value}");
+            await context.SendActivity($"Confirmed: {confirmData.Value}");
         }
         else
         {
@@ -292,7 +294,7 @@ private async void GetPhoneUsingPrompt(IBotContext context)
         {
             // Validation passed, so save the value and acknowledge getting it.
             phoneData.Value = result.Value;
-            context.Reply($"Phone number: {phoneData.Value}");
+            await context.SendActivity($"Phone number: {phoneData.Value}");
         }
         else
         {
@@ -352,7 +354,7 @@ private async void GetTheNumberUsingPrompt(IBotContext context)
         {
             // The response was recognized as a valid answer. Store the value.
             numberData.Value = result.Value;
-            context.Reply($"You entered {numberPrompt.Value}.");
+            await context.SendActivity($"You entered {numberPrompt.Value}.");
         }
         else
         {
@@ -412,7 +414,7 @@ private async void GetUserAgeUsingPrompt(IBotContext context)
             ageData.Age = result.Value;
             ageData.Unit = result.Unit;
             ageData.Text = result.Text;
-            context.Reply($"You entered {ageData.Text}.");
+            await context.SendActivity($"You entered {ageData.Text}.");
         }
         else
         {
@@ -478,8 +480,8 @@ private async void GetUserRangeUsingPrompt(IBotContext context)
             rangeData.Text = result.Text;
 
             Random rnd = new Random();
-            context.Reply($"You entered {rangeData.Text}.");
-            context.Reply($"A random number in that range is {rnd.Next((int)Math.Ceiling((decimal)rangeData.Start), (int)Math.Floor((decimal)rangeData.End))}.");
+            await context.SendActivity($"You entered {rangeData.Text}.");
+            await context.SendActivity($"A random number in that range is {rnd.Next((int)Math.Ceiling((decimal)rangeData.Start), (int)Math.Floor((decimal)rangeData.End))}.");
         }
         else
         {
@@ -535,7 +537,7 @@ private async void GetCustomNumberUsingPrompt(IBotContext context)
         {
             // The response was recognized as a valid answer. Store the value.
             numberData.Value = result.Value;
-            context.Reply($"You entered {numberData.Value}.");
+            await context.SendActivity($"You entered {numberData.Value}.");
         }
         // Otherwise, the number was unrecognizable or out of range. Specify the error and ask again.
         else if (result.Status == PromptStatus.TooSmall)
