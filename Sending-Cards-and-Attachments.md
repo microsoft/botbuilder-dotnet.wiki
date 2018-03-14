@@ -124,7 +124,7 @@ await context.SendActivity(activity);
 ```
 
 ## Sending Adaptive Cards
-You can also send an Adaptive Card as an attachment:
+You can also send an Adaptive Card as an attachment; however, only a few channels currently support Adaptive Cards.
 
 ```csharp
 using AdaptiveCards;
