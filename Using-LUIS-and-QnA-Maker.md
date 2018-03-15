@@ -1,129 +1,155 @@
 Microsoft provides a couple of rich services which you can use to make your bot richer.
 You can easily add rich Language Understanding to your bot using the [LUIS](https://www.luis.ai/home) service or add simple question and answer support to your bot using the [QnA Maker](https://qnamaker.ai/) service.
 
-- [Installing Packages](#installing-packages)
+In this example, we're defining an `AiBot` in an `AiBot.cs` file.
+
+- [NuGet Packages](#nuget-packages)
 - [Using LUIS](#using-luis)
 - [Using QnA Maker](#using-qna-maker)
 
-### Installing Packages
-Either of these services can be added to your bot using the `Microsoft.Bot.Builder.Ai` library. The v4 SDK prerelease libraries are available from NuGet.
+## NuGet packages
+
+[Add a reference](https://docs.microsoft.com/en-us/nuget/tools/package-manager-ui) to prerelease version `4.0.0-alpha2018031301` of the following NuGet packages:
+- `Microsoft.Bot.Builder.Integration.AspNet.Core`
+- `Microsoft.Bot.Builder.Ai` (required for QnA Maker)
+- `Microsoft.Bot.Builder.Luis` (required for LUIS)
 
 ## Using LUIS
-Add the following code in the MessagesController.cs file:
-```csharp
-using System.Threading.Tasks;
-using Microsoft.Bot.Builder;
-using Microsoft.Bot.Builder.Adapters;
-using Microsoft.Bot.Schema;
-
-protected readonly BotFrameworkAdapter _adapter;
-
-public MessagesController(BotFrameworkAdapter adapter)
-{
-    this._adapter = adapter;         
-}
-```
-You can configure your bot to call your model for every message received from a user, by simply adding it to your bot's middleware stack. The top scoring intent will be available via the `context` object's `TopIntent` property:
+Update the `ConfigureServices` method in your `Startup.cs` file to add a `LuisRecognizerMiddleware` object bound to your LUIS model. You can configure your bot to call your model for every message received from a user, by simply adding it to your bot's middleware stack. The middleware stores the recognition results on the context object.
 
 ```csharp
-public Task ReceiveCallback(IBotContext context)
-{
-    switch (context.Request.Type)
-    {
-        case ActivityTypes.Message:
-            var intent = context.Get<IRecognizedIntents>()?.TopIntent;
-            switch (intent?.Name)
-            {
-                case null:
-                case "None":
-                    // Add app logic when there is no result.
-                    context.Reply("Sorry, I don't understand.");
-                    break;
-                default:
-                    // Add app logic for the recognition results.
-                    context.Reply($"Intent: {intent.Name}, with {intent.Entities.Count} entities.");
-                    break;
-            }
-            break;
-    }
-    return Task.CompletedTask;
-}
-
-[HttpPost]
-public async Task<IActionResult> Post([FromBody]Activity activity)
-{
-    try
-    {
-        await _adapter.ProcessActivity(this.Request.Headers["Authorization"].FirstOrDefault(), activity, ReceiveCallback);
-        return this.Ok();
-    }
-    catch (UnauthorizedAccessException)
-    {
-        return this.Unauthorized();
-    }
-}
-```
-Add the following using statements in the Startup.cs file:
-```csharp
-using Microsoft.Bot.Builder.Adapters;
-using Microsoft.Bot.Builder.Ai;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Bot.Builder.BotFramework;
-```
+using Microsoft.Bot.Builder.Integration.AspNet.Core;
+using Microsoft.Bot.Builder.LUIS;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using System;
 
-Add the `LuisRecognizerMiddleware` that is bound to your LUIS model in the ConfigureServices method:
-```csharp
-services.AddSingleton<BotFrameworkAdapter>(_ =>
+public void ConfigureServices(IServiceCollection services)
 {
-    return new BotFrameworkAdapter(
-        new ConfigurationCredentialProvider(Configuration))
-        .Use(new LuisRecognizerMiddleware(
-            "<Id>",
-            "<Key>"));
-});
+    services.AddSingleton(_ => Configuration);
+    services.AddBot<AiBot>(options =>
+    {
+        options.CredentialProvider = new ConfigurationCredentialProvider(Configuration);
+
+        options.Middleware.Add(
+            new LuisRecognizerMiddleware(
+                new LuisModel("luisAppId", "subscriptionId", new Uri("luisModelBaseUrl"))));
+    });
+}
+```
+> **Note**:
+> Use the app ID, subscription ID, and base URL for your LUIS model. The base URL will be "https://_region_.api.cognitive.microsoft.com/luis/v2.0/apps/", where _region_ is the region associated with the key you are using. Some examples of regions are, `westus`, `westcentralus`, `eastus2`, and `southeastasia`.
+>
+> You can find your base URL by logging into [www.luis.ai](https://www.luis.ai), going to the **Publish** tab, and looking at the **Endpoint** column under **Resources and Keys**. The base URL is the portion of the **Endpoint URL** before the subscription ID and other parameters.
+
+Replace the code in the `AiBot.cs` file with the following:
+```csharp
+using Microsoft.Bot.Builder;
+using Microsoft.Bot.Builder.LUIS;
+using Microsoft.Bot.Schema;
+using System.Threading.Tasks;
+
+namespace Microsoft.Bot.Samples
+{
+    public class AiBot : IBot
+    {
+        public async Task OnReceiveActivity(IBotContext context)
+        {
+            if (context.Request.Type is ActivityTypes.Message)
+            {
+                // add app logic when QnA Maker doesn't find an answer
+                var result = context.Get<RecognizerResult>(LuisRecognizerMiddleware.LuisRecognizerResultKey);
+                var topIntent = result?.GetTopScoringIntent();
+                switch ((topIntent != null) ? topIntent.Value.key : null)
+                {
+                    case null:
+                        // Add app logic when there is no result.
+                        break;
+                    case "None":
+                        await context.SendActivity("Sorry, I don't understand.");
+                        break;
+                    case "Help":
+                        await context.SendActivity("<here's some help>");
+                        break;
+                    case "Cancel":
+                        // Cancel the process.
+                        await context.SendActivity("<canceling the process>");
+                        break;
+                    default:
+                        // Add app logic for the recognition results.
+                        await context.SendActivity($"Intent: {topIntent.Value.key} ({topIntent.Value.score}).");
+                        break;
+                }
+            }
+        }
+    }
+}
 ```
 
 ## Using QnA Maker
-First, add `QnAMakerMiddleware` that is bound to your knowledge base in the MessagesController.cs file.
+Update the `ConfigureServices` method in your `Startup.cs` file to add `BatchOutputMiddleware` and `QnAMakerMiddleware` objects. You can configure your bot to check your knowledge base for every message received from a user, by simply adding it to your bot's middleware stack.
+
+The QnA Maker middleware currently uses the batch output feature of the batch output middleware, so both are needed.
+
+```csharp
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Bot.Builder.Ai;
+using Microsoft.Bot.Builder.BotFramework;
+using Microsoft.Bot.Builder.Core.Extensions;
+using Microsoft.Bot.Builder.Integration.AspNet.Core;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using System;
+
+public void ConfigureServices(IServiceCollection services)
+{
+    services.AddSingleton(_ => Configuration);
+    services.AddBot<AiBot>(options =>
+    {
+        options.CredentialProvider = new ConfigurationCredentialProvider(Configuration);
+
+        options.Middleware.Add(new BatchOutputMiddleware());
+        options.Middleware.Add(new QnAMakerMiddleware(
+            new QnAMakerMiddlewareOptions()
+            {
+                SubscriptionKey = "subscriptionKey",
+                KnowledgeBaseId = "knowledgebaseId",
+                EndActivityRoutingOnAnswer = true
+            }));
+    });
+}
+```
+> **Note**:
+> Use the subscription key and knowledge base ID for your QnA Maker knowledge base.
+
+Setting the `EndActivityRoutingOnAnswer` option to true will short circuit the middleware pipeline if an answer is found in the knowledge base and sent to the user.
+
+Replace the code in the `AiBot.cs` file with the following:
 
 ```csharp
 using Microsoft.Bot.Builder;
-using Microsoft.Bot.Builder.Adapters;
-using Microsoft.Bot.Builder.Ai;
-using Microsoft.Bot.Builder.BotFramework;
 using Microsoft.Bot.Schema;
+using System.Threading.Tasks;
 
-private static readonly HttpClient _httpClient = new HttpClient();
-
-static BotFrameworkAdapter adapter;
-
-public MessagesController(IConfiguration configuration)
+namespace Microsoft.Bot.Samples
 {
-    if (adapter == null)
+    public class AiBot : IBot
     {
-        var qnaOptions = new QnAMakerMiddlewareOptions
+        public async Task OnReceiveActivity(IBotContext context)
         {
-            // add subscription key and knowledge base id
-            SubscriptionKey = "<Key>",
-            KnowledgeBaseId = "<Id>"
-        };
-        adapter = new BotFrameworkAdapter(new ConfigurationCredentialProvider(configuration))
-            // add QnA middleware 
-            .Use(new QnAMakerMiddleware(qnaOptions, _httpClient));
+            if (context.Request.Type == ActivityTypes.Message)
+            {
+                // add app logic when QnA Maker doesn't find an answer
+                await context.SendActivity("No good match found in the KB.");
+            }
+        }
     }
 }
 ```
-
-The bot will query the knowledge base for every message received from a user. If a match is found, it is placed in the `context` object's `Responses` property:
-
-```csharp
-private Task BotReceiveHandler(IBotContext context, MiddlewareSet.NextDelegate next)
-{
-  if (context.Request.Type == ActivityTypes.Message && context.Responses.Count == 0)
-     {
-          // add app logic when QnA Maker doesn't find an answer
-          context.Reply("No good match found in the KB.");
-     }
-  return Task.CompletedTask;
-}
-```
-If no response is found, an appropriate message is displayed to the user. You can find the complete source code [here](https://github.com/Microsoft/botbuilder-dotnet/tree/master/samples/Microsoft.Bot.Samples.Ai.QnA).
+If no response is found, an appropriate message is displayed to the user.
