@@ -39,12 +39,12 @@ But keeping track of which question has been asked and which is being answered c
 // whether we have asked for the user's name yet.
 bool haveAskedNameFlag = GetValue("name");
 
-void MyBotMethod(IBotContext context)
+public async Task MyBotMethod(IBotContext context)
 {
     if(haveAskedNameFlag == false)
     {
         // Ask for the name.
-        context.SendActivity("Hello. What's your name?");
+        await context.SendActivity("Hello. What's your name?");
 
         // Set flag to show we've asked for the name. We might save this out so the
         // next context object can pick it up in the bool haveAskedName assignment
@@ -57,7 +57,7 @@ void MyBotMethod(IBotContext context)
         var name = context.Request.AsMessageActivity().Text;
 
         // Ask for the phone number. You might want a flag to track this, too.
-        context.SendActivity("What's your telephone number?");
+        await context.SendActivity("What's your telephone number?");
     }
 }
 ```
