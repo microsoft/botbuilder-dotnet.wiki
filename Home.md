@@ -93,14 +93,13 @@ namespace Microsoft.Bot.Samples
 {
     public class HelloBot : IBot
     {
-        public Task OnReceiveActivity(IBotContext context)
+        public async Task OnReceiveActivity(IBotContext context)
         {
             if (context.Request.Type is ActivityTypes.Message)
             {
-                context.Reply($"Hello world.");
+                await context.SendActivity($"Hello world.");
             }
 
-            return Task.CompletedTask;
         }
     }
 }
