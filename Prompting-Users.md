@@ -1,4 +1,9 @@
+# Prompting users
+
 A conversation flow between a bot and a user often involves asking (prompting) the user for information, validating the user's response, and then acting on that information. The Prompts library offers a convenient way to prompt the user for information, and then recognize and validate the response. This topic reviews how to use prompts to gather information from the user, then discusses using the Prompts library to help do this.
+
+> **NOTE**  
+> This topic describes the use of the Prompts library included with Azure Bot Service version 4. If you want to use prompting methodology similar to that used in version 3, see the **PromptDialog** class.
 
 ## Table of contents
 
@@ -13,6 +18,9 @@ A conversation flow between a bot and a user often involves asking (prompting) t
     - [Custom validator](#custom-validator)
 
 ## Prompt-driven conversations
+
+> **IMPORTANT**  
+> The context object's lifetime lasts only for the duration of the [activity](Overview#activities-adapters-and-bots) that created it. To persist state values through the multiple activities that comprise a complete conversation, you must save those values out to persistent storage during the activity lifetime, then read them back into the new context object when the bot processes the next activity. The Bot Framework provides functionality that enables this state persistence. **This topic does not cover state persistence.**<!-- For more information, see the documentation on persistent storage.-->
 
 First, let's examine a typical conversation flow between bot and user.
 
@@ -30,16 +38,19 @@ Then the phone number:
 context.SendActivity("What's your telephone number?");
 ```
 
-But keeping track of which question has been asked and which is being answered can be challenging. A common way to track such a conversation is to use a flag to mark where you are in the conversation. When the flag is **false**, the question has not been asked yet; when **true**, the question has been asked, and the next response should contain the answer.
+But keeping track of which question has been asked and which is being answered can be challenging. A common way to track such a conversation is to use a flag to mark where you are in the conversation; for example, whether or not you have asked a certain question. When the flag is **false**, the question has not been asked yet; when **true**, the question has been asked, and the next response should contain the answer.
 
 ```csharp
-// GetValue("name") represents some function that returns a state variable telling
-// whether we have asked for the user's name yet.
-bool haveAskedNameFlag = GetValue("name");
+// context.Get("nameFlag") retrieves the value (if any) set in persistent storage for the
+// flag "nameFlag". Similarly, context.Set("nameFlag", true) defines the value "nameFlag"
+// in persistent storage and assigns it the value "true".
+//
+// For more information about persistent storage of values, see the documentation on
+// persistent storage.
 
 public async Task MyBotMethod(IBotContext context)
 {
-    if(haveAskedNameFlag == false)
+    if(context.Get("nameFlag") == null || context.Get("nameFlag") == false)
     {
         // Ask for the name.
         await context.SendActivity("Hello. What's your name?");
@@ -47,7 +58,7 @@ public async Task MyBotMethod(IBotContext context)
         // Set flag to show we've asked for the name. We might save this out so the
         // next context object can pick it up in the bool haveAskedName assignment
         // at the top.
-        haveAskedNameFlag = true;
+        context.Set("nameFlag", true);
     }
     else
     {
@@ -88,9 +99,9 @@ public async Task OnReceiveActivity(IBotContext context)
 ```
 
 > **NOTE**  
-> Any asynchronous method call (one that uses **await**) must be used from within a method marked **async** that returns **void** or **Task**. Calls using objects from the Prompts library are asynchronous, so they must be used from within an **async** method. **OnReceiveActivity** itself is normally an **async** method. If you use a helper method instead of writing the code directly within **OnReceiveActivity**, as in the examples below, be sure to specify the helper method as **async** with a return type of **void** or **Task**.
+> Any asynchronous method call (one that uses **await**) must be used from within a method marked **async** that returns **void** or **Task**. Method calls from objects created from the Prompts library are asynchronous, so they must be used from within an **async** method. **OnReceiveActivity** itself is normally an **async** method. If you use a helper method instead of writing the code directly within **OnReceiveActivity**, as in the examples below, be sure to specify the helper method as **async** with a return type of **void** or **Task**.
 
-To use a prompt from the Prompts library, you create a prompt object. You then prompt the user with the **Prompt** method, providing the context object and the wording of your prompt:
+To use a prompt from the Prompts library, you create a prompt object. You then prompt the user with the object's **Prompt** method, providing the context object and the wording of your prompt:
 
 ```csharp
 await myPromptObject.Prompt(context, "Hello. What's your name?");
@@ -190,12 +201,12 @@ private async void GetTextUsingPrompt(IBotContext context)
 
 ### ConfirmPrompt
 
-**ConfirmPrompt** validates that the incoming message is interpreted as a boolean value. Appropriate answers may include "true", "false", "yes", "no", "y", "n", "yep", "nope", and so forth. Responses such as "pig" and "54 meters" fail validation.
+**ConfirmPrompt** validates that the incoming message is interpreted as a boolean value. Appropriate answers may include <!--"true", "false",--> "yes", "no", "y", "n", "yep", "nope", and so forth. Responses such as "pig" and "54 meters" fail validation.
 
 Use **ConfirmPrompt.Prompt()** to ask the user for a boolean value. On the next response from the user, use **ConfirmPrompt.Recognize()** to verify that the response contains a recognizable boolean value. If so, **result.Succeeded()** returns **true** and you can store the boolean value, which is found in *result.Confirmation*. If **result.Succeeded()** returns **false**, then **ConfirmPrompt.Recognize()** did not recognize the user's message as a boolean value. In this sample, the bot replies that it didn't understand and reprompts the user for a boolean value.
 
 > **NOTE**  
-> The value of *result.Confirmation* is meaningful only when **result.Succeeded()** returns **true**. Whenever **result.Succeeded()** returns **false**, *result.Confirmation* will always have the default value of **false**.
+> The value of *result.Confirmation* is meaningful only when **result.Succeeded()** returns **true**. Whenever **result.Succeeded()** returns **false**, *result.Confirmation* will always have the default value of **false** and should be ignored.
 
 ```csharp
 // Internal helper class
