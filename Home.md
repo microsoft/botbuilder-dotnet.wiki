@@ -85,9 +85,9 @@ namespace Microsoft.Bot.Samples
 Create a `HelloBot.cs` class file.
 Update the file to this:
 ```csharp
+using System.Threading.Tasks;
 using Microsoft.Bot.Builder;
 using Microsoft.Bot.Schema;
-using System.Threading.Tasks;
 
 namespace Microsoft.Bot.Samples
 {
