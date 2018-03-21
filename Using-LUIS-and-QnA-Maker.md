@@ -61,7 +61,7 @@ namespace Microsoft.Bot.Samples
         {
             if (context.Request.Type is ActivityTypes.Message)
             {
-                // add app logic when QnA Maker doesn't find an answer
+                // add app logic when LUIS doesn't return a result
                 var result = context.Get<RecognizerResult>(LuisRecognizerMiddleware.LuisRecognizerResultKey);
                 var topIntent = result?.GetTopScoringIntent();
                 switch ((topIntent != null) ? topIntent.Value.key : null)
