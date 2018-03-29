@@ -15,6 +15,7 @@ Legend of annotations:
 - Refine & stabilize based on feedback
 - Final docs & UA content
 - Integration tests
+- TIMEX (Python SDK)
 
 ## April 2018 (M3: v3 to v4 migration, new functionality and API freeze)
 - V3 -> V4 migration helpers 
@@ -24,7 +25,6 @@ Legend of annotations:
 - Finalize intent & entity recognizers
 - Final APIs, bug fixes and polish
 - Dialogs in C#
-- :muscle: TIMEX (Python SDK)
 - :triangular_flag_on_post: LUIS, QnA client (Python)
 
 ## March 2018 (M2: Securing the architecture)
