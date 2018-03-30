@@ -19,7 +19,7 @@ See the Contribution Guidelines below to participate in this project.
 You can get started by building a very simple bot and then scale it all the way up to support different types of interactions with users. You can design freeform conversations in your bot. Your bot can also have more guided interactions where it provides the user discrete choices or actions. The conversation can use simple text strings or more complex rich cards containing text, images, and action buttons. And you can add natural language interactions to allow your users to interact with your bots in a natural and expressive way. 
   
 ## What happens to my bot built using Bot Builder SDK v3? 
-If you are using your V3 SDK to build your bot you can continue to do so.  On our [[Roadmap]] we have plans to create a component which will allow you to invoke a V3 based dialog as a backward compatibility feature, but that work has not been done yet.
+Your v3 bots will continue to work. We have plans to help cover upgrade paths from v3 to v4 (see [[Roadmap]]) and we are actively working on it.
   
 ## Where can I get help? Where do I report issues and feature requests? 
 You can always get help by filing an issue on the appropriate GitHub issues page. Please remember to search issues to see if there already is a solution to what you are looking for. 
