@@ -18,17 +18,17 @@ Legend of annotations:
 - TIMEX (Python SDK)
 
 ## April 2018 (M3: v3 to v4 migration, new functionality and API freeze)
-- V3 -> V4 migration helpers 
-- V3 -> v4 migration docs
-- V4 conceptual SDK docs
+- :runner: V3 -> V4 migration helpers 
+- :runner: V3 -> v4 migration docs
+- :runner: V4 conceptual SDK docs
 - V4 samples
-- Finalize intent & entity recognizers
-- Final APIs, bug fixes and polish
-- Dialogs in C#
+- :runner: Finalize intent & entity recognizers
+- :runner: Final APIs, bug fixes and polish
+- :runner: Dialogs in C#
 - :triangular_flag_on_post: LUIS, QnA client (Python)
 
 ## March 2018 (M2: Securing the architecture)
-- :runner: Publish Java packages
+- [x] Publish Java packages
 - :runner: Finalize specs for Intent & Entity format, (:triangular_flag_on_post:) Analytics 
 - :runner: Support for Invoke activity - C#
 - :muscle: Datetime, choice prompts in C#
