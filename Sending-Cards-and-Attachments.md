@@ -11,7 +11,7 @@ The class is task oriented.
 
 ## NuGet packages
 
-[Add a reference](https://docs.microsoft.com/en-us/nuget/tools/package-manager-ui) to prerelease version `4.0.0-alpha2018031301` of the following NuGet packages:
+[Add a reference](https://docs.microsoft.com/en-us/nuget/tools/package-manager-ui) to prerelease version `4.0.0-alpha2018041201` of the following NuGet packages:
 - `Microsoft.Bot.Builder.Integration.AspNet.Core`
 - `Microsoft.Bot.Builder.Core.Extensions`
 
@@ -25,13 +25,14 @@ using Microsoft.Bot.Builder;
 using Microsoft.Bot.Builder.Core.Extensions;
 using Microsoft.Bot.Schema;
 
-// Create the activity and add an attachment.
+// Create the activity and add an attachment and summary text.
 var activity = MessageFactory.Attachment(
     new Attachment()
     {
         ContentUrl = "imageUrl.png",
         ContentType = "image/png"
     });
+activity.Summary = "This message contains a linked image.";
 
 // Send the activity as a reply to the user.
 await context.SendActivity(activity);
@@ -45,7 +46,7 @@ using Microsoft.Bot.Builder;
 using Microsoft.Bot.Builder.Core.Extensions;
 using Microsoft.Bot.Schema;
 
-// Create the activity and attach a Hero card.
+// Create the activity and attach a Hero card and summary text.
 var activity = MessageFactory.Attachment(
     new HeroCard(
         title: "White T-Shirt",
@@ -55,6 +56,7 @@ var activity = MessageFactory.Attachment(
             new CardAction(title: "buy", type: ActionTypes.ImBack, value: "buy")
         })
     .ToAttachment());
+activity.Summary = "This message contains a Hero Card attachment.";
 
 // Send the activity as a reply to the user.
 await context.SendActivity(activity);
@@ -68,7 +70,7 @@ using Microsoft.Bot.Builder;
 using Microsoft.Bot.Builder.Core.Extensions;
 using Microsoft.Bot.Schema;
 
-// Create the activity and attach a set of Hero cards.
+// Create the activity and attach a set of Hero cards and summary text.
 var activity = MessageFactory.Carousel(
     new Attachment[]
     {
@@ -97,6 +99,7 @@ var activity = MessageFactory.Carousel(
             })
         .ToAttachment()
     });
+activity.Summary = "This message contains a crousel of Hero Cards.";
 
 // Send the activity as a reply to the user.
 await context.SendActivity(activity);
@@ -110,7 +113,7 @@ using Microsoft.Bot.Builder;
 using Microsoft.Bot.Builder.Core.Extensions;
 using Microsoft.Bot.Schema;
 
-// Create the activity and add suggested actions.
+// Create the activity and add suggested actions and summary text.
 var activity = MessageFactory.SuggestedActions(
     new CardAction[]
     {
@@ -118,6 +121,7 @@ var activity = MessageFactory.SuggestedActions(
         new CardAction( title: "green", type: ActionTypes.ImBack, value: "green"),
         new CardAction(title: "blue", type: ActionTypes.ImBack, value: "blue")
     }, text: "Choose a color");
+activity.Summary = "This message contains a set of suggested actions";
 
 // Send the activity as a reply to the user.
 await context.SendActivity(activity);
@@ -134,7 +138,7 @@ using Microsoft.Bot.Builder;
 using Microsoft.Bot.Builder.Core.Extensions;
 using Microsoft.Bot.Schema;
 
-// Create the activity and attach an Adaptive Card.
+// Create the activity and add an adaptive card and summary text.
 var card = new AdaptiveCard();
 card.Body.Add(new TextBlock()
 {
@@ -156,8 +160,8 @@ card.Body.Add(new TextInput()
 card.Actions.Add(new SubmitAction() { Title = "Submit", DataJson = "{ Action:'Submit' }" });
 card.Actions.Add(new SubmitAction() { Title = "Cancel", DataJson = "{ Action:'Cancel'}" });
 var activity = MessageFactory.Attachment(new Attachment(AdaptiveCard.ContentType, content: card));
+activity.Summary = "This message contains an adaptive card.";
 
 // Send the activity as a reply to the user.
 await context.SendActivity(activity);
 ```
-
