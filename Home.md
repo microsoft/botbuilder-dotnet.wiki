@@ -7,7 +7,7 @@ Production bots should continue to be developed using the [v3 SDK](https://githu
 The Bot Builder SDK for .NET consists of a series of [packages](https://github.com/Microsoft/botbuilder-dotnet/tree/master/libraries).
 You can find these packages on [NuGet](https://www.nuget.org/), or to build them locally, see [Building the SDK](Building-the-SDK).
 
-### Pre-requisite
+### Pre-requisites
 - Basic knowledge of [ASP.Net Core](https://docs.microsoft.com/aspnet/core/)
 - Install [Bot Framework Emulator](https://github.com/Microsoft/BotFramework-Emulator)
 
@@ -20,14 +20,8 @@ In Visual Studio, create a new ASP.NET Core Web Application:
 
 **Note**: The locally built packages and the ones published to NuGet are sometimes out of sync. This "Hello World" bot uses the NuGet packages.
 
-Add a [reference](https://docs.microsoft.com/en-us/nuget/tools/package-manager-ui) to the `Microsoft.Bot.Builder.Integration.AspNet.Core` package, version `4.0.0-alpha2018031301`. This is a prerelease package and includes references to other Botbuilder packages that you will need:
+Add a [reference](https://docs.microsoft.com/en-us/nuget/tools/package-manager-ui) to the `Microsoft.Bot.Builder.Integration.AspNet.Core` package, version `4.0.0-alpha2018041201`. This is a prerelease package and includes references to other Botbuilder packages that you will need.
 
-```text
-Microsoft.Bot.Builder
-Microsoft.Bot.Builder.Core
-Microsoft.Bot.Connector
-Microsoft.Bot.Schema
-```
 Add a `default.html` file under the `wwwroot` folder.
 
 In the `Program.cs` file, change the namespace to `Microsoft.Bot.Samples`.
@@ -85,21 +79,20 @@ namespace Microsoft.Bot.Samples
 Create a `HelloBot.cs` class file.
 Update the file to this:
 ```csharp
-using System.Threading.Tasks;
 using Microsoft.Bot.Builder;
 using Microsoft.Bot.Schema;
+using System.Threading.Tasks;
 
 namespace Microsoft.Bot.Samples
 {
     public class HelloBot : IBot
     {
-        public async Task OnReceiveActivity(IBotContext context)
+        public async Task OnTurn(ITurnContext context)
         {
-            if (context.Request.Type is ActivityTypes.Message)
+            if (context.Activity.Type is ActivityTypes.Message)
             {
                 await context.SendActivity($"Hello world.");
             }
-
         }
     }
 }
@@ -110,5 +103,5 @@ Now start your bot (with or without debugging).
 - Note the localhost port number for the page. You will need this information to interact with your bot.
 
 To interact with your bot:
-- Start the emulator and connect it to your bot by entering the URL from the previous step. Your URL will look something like this: `http://localhost:portNumber/api/messages` 
+- Start the emulator and connect it to your bot by entering the URL from the previous step, using the `api/messages` endpoint. Your URL will look something like this: `http://localhost:portNumber/api/messages` 
 - Type "hello", and the bot will respond with "Hello World" to every message. 
