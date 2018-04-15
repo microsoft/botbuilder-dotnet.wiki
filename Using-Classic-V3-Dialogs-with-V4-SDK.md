@@ -23,6 +23,9 @@ To invoke your V3 dialog you still use Conversation.SendAsync, only now it takes
 await Conversation.SendAsync(turnContext, () => new EchoDialog());
 ```
 
+# Sample 
+The [EchoBot-Classic](https://github.com/Microsoft/botbuilder-dotnet/tree/master/samples/Microsoft.Bot.Samples.EchoBot-Classic) sample uses the **Microsoft.Bot.Builder.Classic** package to invoke a classic EchoDialog class.
+
 # Troubleshooting
 
 ## Missing Method Exception on startup
