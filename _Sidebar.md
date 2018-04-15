@@ -12,7 +12,7 @@
 - [Prompting Users](Prompting-Users)
 - [LUIS and QnA Maker](Using-LUIS-and-QnA-Maker)
 - [Creating Middleware](Creating-Middleware)
-- [Using Classic V3 Dialogs with V4 SDK](Using Classic V3 Dialogs with V4 SDK)
+- [Using Classic V3 Dialogs with V4 SDK](Using-Classic-V3-Dialogs-with-V4-SDK)
 
 ### News
 - [Roadmap](Roadmap)
