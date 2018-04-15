@@ -1,4 +1,3 @@
-# Classic V3 Dialogs
 If you want to continue to use a V3 dialog on a v4 environment we have a compatibility library called **Microsoft.Bot.Builder.Classic**
 
 # To add a V3 Dialog to a V4 bot
