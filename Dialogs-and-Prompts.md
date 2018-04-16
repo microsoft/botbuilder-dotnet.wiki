@@ -110,7 +110,8 @@ In the actual implementation of the OnTurn function you will start by initializi
                 if (dialogResult.Result != null)
                 {
                     var numberResult = (NumberResult<int>)dialogResult.Result;
-                    await turnContext.SendActivity($"Bot received the number '{numberResult.Value}'.");
+                    await turnContext.SendActivity(
+                        $"Bot received the number '{numberResult.Value}'.");
                 }
                 else
                 {
@@ -135,6 +136,15 @@ The Prompts library contains many useful classes for common prompting situations
 
 ### Validation and Retry
 
+One of the key features of a Prompt is that it will validate its input and keep prompting until that input matches what
+it is expecting. In the previous example we had a NumberPrompt<int>. This prompt will not complete until it has received a number. You can specify different text to be used by the bot for subsequent retry turns, this is done when the prompt instance is created from the DialogContext. 
+
+```csharp
+   await dc.Prompt("number", "Enter a number.", new PromptOptions { RetryPromptString = "It must be a number" });
+```
+
+Given something that can't be converted to a number this prompt will say "It must be a number." Under the covers the
+prompts make us of the [Recognizers](https://github.com/Microsoft/Recognizers-Text) and in this particular case anything that can be converted to a number will be accepted.
 
 ### Custom Validation
 
