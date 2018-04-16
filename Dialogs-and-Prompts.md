@@ -1,12 +1,9 @@
-> # Important
-> The Prompts library is deprecated, and will be replaced by a new dialogs library. This page is no longer actively maintained. This topic will be updated once the dialogs library is available via NuGet.
-
 ## Prompting users
 
-A conversation flow between a bot and a user often involves asking (prompting) the user for information, validating the user's response, and then acting on that information. The Prompts library offers a convenient way to prompt the user for information, and then recognize and validate the response. This topic reviews how to use prompts to gather information from the user, then discusses using the Prompts library to help do this.
+A conversation flow between a bot and a user often involves asking (prompting) the user for information, validating the user's response, and then acting on that information. The Dialogs library offers a convenient way to build an applications that prompts the user for information, and then recognizes and validates the responses. This topic reviews how to use dialogs and prompts to gather information from the user, then discusses using the Dialogs library to help do this.
 
 > **NOTE**  
-> This topic describes the use of the Prompts library included with Azure Bot Service version 4. If you want to use prompting methodology similar to that used in version 3, see the **PromptDialog** class.
+> This topic describes the use of the Dialogs library included with Azure Bot Service version 4. If you want to use prompting methodology similar to that used in version 3, see the **PromptDialog** class.
 
 ## Table of contents
 
@@ -14,11 +11,9 @@ A conversation flow between a bot and a user often involves asking (prompting) t
 * [Using the Prompts library](#using-the-prompts-library)
     - [TextPrompt](#textprompt)
     - [ConfirmPrompt](#confirmprompt)
-    - [PhoneNumberPrompt](#phonenumberprompt)
     - [NumberPrompt](#numberprompt)
-    - [AgePrompt](#ageprompt)
-    - [RangePrompt](#rangeprompt)
-    - [Custom validator](#custom-validator)
+    - [Waterfall](#waterfall)
+    - [Dialog](#dialog)
 
 ## Prompt-driven conversations
 
@@ -76,9 +71,9 @@ public async Task MyBotMethod(IBotContext context)
 
 You will likely use some variation of this strategy to track your bot's prompt-driven conversations.
 
-## Using the Prompts library
+## Using the Dialogs library
 
-The Prompts library makes it easier to ask prompting questions, then recognize and validate the answers received. To use the Prompts library, add a dependency reference to the `Microsoft.Bot.Builder.Prompts` assembly (either the DLL or through the NuGet package manager) and include this `using` statement:
+The Dialogs library makes it easier to ask prompting questions, then recognize and validate the answers received. To use the Prompts library, add a dependency reference to the `Microsoft.Bot.Builder.Dialogs` assembly (either the DLL or through the NuGet package manager) and include this `using` statement:
 
 ```csharp
 using Microsoft.Bot.Builder.Prompts;
