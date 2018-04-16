@@ -8,7 +8,7 @@ A conversation flow between a bot and a user often involves asking (prompting) t
 ## Table of contents
 
 * [Prompt-driven conversations](#prompt-driven-conversations)
-* [Using the Dialog Prompts](#using-the-prompts-library)
+* [Using the Dialog Prompts](#using-the-dialog-prompts)
     - [Validation and Retry](#validation-and-retry)
     - [Custom Validation](#custom-validation)
 * [Waterfall](#waterfall)
