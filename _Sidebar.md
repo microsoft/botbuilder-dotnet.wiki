@@ -9,7 +9,7 @@
 ### Bot building basics
 - [Overview](Overview)
 - [Cards and Attachments](Sending-Cards-and-Attachments)
-- [Prompting Users](Prompting-Users)
+- [Dialogs and Prompts](Prompting-Users)
 - [LUIS and QnA Maker](Using-LUIS-and-QnA-Maker)
 - [Creating Middleware](Creating-Middleware)
 - [Classic V3 Dialogs](Using-Classic-V3-Dialogs-with-V4-SDK)
