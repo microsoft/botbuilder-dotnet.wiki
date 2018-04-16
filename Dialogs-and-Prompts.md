@@ -148,69 +148,9 @@ prompts make us of the [Recognizers](https://github.com/Microsoft/Recognizers-Te
 
 ### Custom Validation
 
-The **Prompt** class allows for custom validation methods to enhance the validation provided by the existing **Prompt** classes. Custom validation can be written for any purpose, such as to validate credit card numbers or part numbers, or to check that responses are within a specific character limit. The validator method (called **NumberValidator** in this sample) is passed into the prompt object constructor as a callback for the prompt validator to use.
-
-In this sample, the **NumberPrompt** class verifies that a valid number was entered. Then the validator checks that the number is between one and ten. If the number is too big or too small, or if the user entered something other than a number, we send an appropriate error message to the user and ask them to enter a number again.
+When a prompt is created it may also be given a custom validator. This is code that executes when the input is received. For the NumberPrompt a custom validator might look something like this:
 
 ```csharp
-// Internal helper class
-public class PromptNumberState
-{
-    public bool Prompted { get; set; } = false;
-    public int? Value { get; set; } = null;
-}
-
-public async Task OnReceiveActivity(IBotContext context)
-{
-    if (context.Request.Type == ActivityTypes.Message)
-    {
-        GetTheNumberUsingPrompt(context);
-    }
-
-    return Task.CompletedTask;
-}
-
-// Gets a number from the user by using the Number Prompt.
-private async void GetCustomNumberUsingPrompt(IBotContext context)
-{
-    // Create a new number prompt object that expects an integer, and provide it with the validator callback.
-    NumberPrompt<int> numberPrompt = new NumberPrompt<int>(Culture.English, NumberValidator);
-
-    if (numberData.Prompted == false)
-    {
-        // If the user has not been prompted to enter a number, prompt them.
-        await numberPrompt.Prompt(context, "Enter a number between 1 and 10.");
-        numberData.Prompted = true;
-    }
-    else
-    {
-        // Check to see that the user response is recognized by the prompt object.
-        NumberResult<int> result = await numberPrompt.Recognize(context);
-
-        if (result.Succeeded())
-        {
-            // The response was recognized as a valid answer. Store the value.
-            numberData.Value = result.Value;
-            await context.SendActivity($"You entered {numberData.Value}.");
-        }
-        // Otherwise, the number was unrecognizable or out of range. Specify the error and ask again.
-        else if (result.Status == PromptStatus.TooSmall)
-        {
-            await numberPrompt.Prompt(context, $"The number {result.Value} was too small. Please enter a number between 1 and 10.");
-        }
-        else if (result.Status == PromptStatus.TooBig)
-        {
-            await numberPrompt.Prompt(context, $"The number {result.Value} was too big. Please enter a number between 1 and 10.");
-        }
-        else
-        {
-            // The response was not recognized as a number. Ask again.
-            await numberPrompt.Prompt(context, "I did not understand that. Please enter a number between 1 and 10.");
-        }
-    }
-}
-
-// This is our custom validator that we passed into the NumberPrompt constructor
 private Task NumberValidator(IBotContext context, NumberResult<int> result)
 {
     if (result.Value < 1)
@@ -225,6 +165,7 @@ private Task NumberValidator(IBotContext context, NumberResult<int> result)
     return Task.CompletedTask;
 }
 ```
+
 ## Waterfall
 
 ## Dialog
