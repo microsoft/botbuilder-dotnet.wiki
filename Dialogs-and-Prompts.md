@@ -8,12 +8,11 @@ A conversation flow between a bot and a user often involves asking (prompting) t
 ## Table of contents
 
 * [Prompt-driven conversations](#prompt-driven-conversations)
-* [Using the Prompts library](#using-the-prompts-library)
-    - [TextPrompt](#textprompt)
-    - [ConfirmPrompt](#confirmprompt)
-    - [NumberPrompt](#numberprompt)
-    - [Waterfall](#waterfall)
-    - [Dialog](#dialog)
+* [Using the Dialog Prompts](#using-the-prompts-library)
+    - [Validation and Retry](#validation-and-retry)
+    - [Custom Validation](#custom-validation)
+* [Waterfall](#waterfall)
+* [Dialog](#dialog)
 
 ## Prompt-driven conversations
 
@@ -71,437 +70,73 @@ public async Task MyBotMethod(IBotContext context)
 
 You will likely use some variation of this strategy to track your bot's prompt-driven conversations.
 
-## Using the Dialogs library
+## Using the Dialog Prompts
 
-The Dialogs library makes it easier to ask prompting questions, then recognize and validate the answers received. To use the Prompts library, add a dependency reference to the `Microsoft.Bot.Builder.Dialogs` assembly (either the DLL or through the NuGet package manager) and include this `using` statement:
+The Dialogs library makes it easier to ask prompting questions, then recognize and validate the answers received. To use the Prompts library, add a dependency reference to the `Microsoft.Bot.Builder.Dialogs` assembly (either the DLL or through the NuGet package manager) and include this additional `using` statement:
 
 ```csharp
-using Microsoft.Bot.Builder.Prompts;
+using Microsoft.Bot.Builder.Dialogs;
 ```
 
-Usually you put the prompting logic in the bot object's **OnReceiveActivity** method as defined by the **IBotContext** interface, or in a helper method called from within **OnReceiveActivity**.
+Usually you put the prompting logic in the bot object's **OnTurn** method as defined by the **IBot** interface.
+
+However, before you use a prompt it is easiest to add it to a DialogSet. You can keep this DialogSet as a member of your IBot implementation and initialize it in the constructor.
 
 ```csharp
-public async Task OnReceiveActivity(IBotContext context)
+public class PromptBot : IBot
 {
-    if (context.Request.Type == ActivityTypes.Message)
+    private DialogSet _dialogs;
+
+    public PromptBot()
     {
-        // Process the message.
-        // Prompting logic goes here.
+        _dialogs = new DialogSet();
+        _dialogs.Add("number", new Builder.Dialogs.NumberPrompt<int>(Culture.English));
     }
+```
 
-    // Other logic as needed
+In the actual implementation of the OnTurn function you will start by initializing a ConversationState object from the current turnContext. The next steps will be to create a DialogContext and then you will always call Continue. The Continue implementation understands the state of the prompt and we can examine this by looking at the DialogResult. If we don't have an Actiev dialog then we will be starting a new prompt. Otherwise we have the value. This is perhaps all simpler than it sounds as the following code illustrates:  
 
-    return;
+```csharp
+    public async Task OnTurn(ITurnContext turnContext)
+    {
+        if (context.Request.Type == ActivityTypes.Message)
+        {
+            var state = ConversationState<ConversationData>.Get(turnContext);
+            var dc = _dialogs.CreateContext(turnContext, state);
+            await dc.Continue();
+            var dialogResult = dc.DialogResult;
+            if (!dialogResult.Active)
+            {
+                if (dialogResult.Result != null)
+                {
+                    var numberResult = (NumberResult<int>)dialogResult.Result;
+                    await turnContext.SendActivity($"Bot received the number '{numberResult.Value}'.");
+                }
+                else
+                {
+                    await dc.Prompt("number", "Enter a number.");
+                }
+            }
+        }
+        // Other logic as needed
+        return;
+    }
 }
 ```
 
 > **NOTE**  
 > Any asynchronous method call (one that uses **await**) must be used from within a method marked **async** that returns **void** or **Task**. Method calls from objects created from the Prompts library are asynchronous, so they must be used from within an **async** method. **OnReceiveActivity** itself is normally an **async** method. If you use a helper method instead of writing the code directly within **OnReceiveActivity**, as in the examples below, be sure to specify the helper method as **async** with a return type of **void** or **Task**.
 
-To use a prompt from the Prompts library, you create a prompt object. You then prompt the user with the object's **Prompt** method, providing the context object and the wording of your prompt:
-
-```csharp
-await myPromptObject.Prompt(context, "Hello. What's your name?");
-```
-
-To receive input from the response to the prompt, use your prompts object's **Recognize** method to get a result. If that result is successful, you can read the recognized response value, typically from the *Value* field:
-
-```csharp
-var myResult = await myPromptObject.Recognize(context);
-if (myResult.Succeeded())
-{
-    var theValue = myResult.Value;
-}
-```
-
-In some Prompts objects, as with **ConfirmPrompt**, there is no *Value* field, and the validated result is stored in a different field:
-
-```csharp
-var confirmPromptObject = new ConfirmPrompt(Culture.English);
-var myConfirmResult = await confirmPromptObject.Recognize(context);
-
-if (myConfirmResult.Succeeded())
-{
-    bool theValue = myConfirmResult.Confirmation;
-}
-```
+As you can see in the example code the type of the result from a prompt will vary according to what type of Prompt you used. In this example we used a NumberPrompt<int> and so we will get a NumberResult<int>.
 
 Most of the Prompts library class constructors require a string that specifies a culture for the object. These can easily be specified using the **Culture** enumeration from the **Microsoft.Recognizers.Text** assembly; for example, **Culture.English**.
 
 The Prompts library contains many useful classes for common prompting situations. We'll look at several of them.
 
-> **NOTE**  
-> A useful technique is to define a helper class, basically a two-element class that includes:
->
-> * A boolean flag (*Prompted*) to track whether the prompt has been given to the user
-> * A value field (*Value*) to hold the value returned from the user
->
-> We will use this strategy in each example.
+### Validation and Retry
 
-The following examples store the helper object as a **static** class field for the sake of convenience. For production, you should persist the flag for the duration of the conversation, and you may want to permanently store the value.
 
-### TextPrompt
-
-**TextPrompt** validates that the incoming message is only Unicode text, and does not include an image or other attachment.
-
-Use **TextPrompt.Prompt()** to ask the user for a text value. On the next response from the user, use **TextPrompt.Recognize()** to verify that the response contains only text. If so, **result.Succeeded()** returns **true** and you can store the text value from *result.Value*. If **result.Succeeded()** returns **false**, then **TextPrompt.Recognize()** did not recognize the user's message as only text. In this sample, the bot replies that it didn't understand and reprompts the user for text.
-
-```csharp
-// Internal helper class.
-private class PromptTextState
-{
-    public bool Prompted { get; set; } = false;
-    public string Value { get; set; } = string.Empty;
-}
-
-static PromptTextState textData = new PromptTextState();
-
-public async Task OnReceiveActivity(IBotContext context)
-{
-    if (context.Request.Type == ActivityTypes.Message)
-    {
-        GetTextUsingPrompt(context);
-    }
-
-    return Task.CompletedTask;
-}
-
-private async void GetTextUsingPrompt(IBotContext context)
-{
-    TextPrompt textPrompt = new TextPrompt();
-
-    if (!textData.Prompted)
-    {
-        // We haven't prompted yet, so ask for the information and set the flag.
-        await textPrompt.Prompt(context, "Enter some text");
-        textData.Prompted = true;
-    }
-    else
-    {
-        // We have prompted, so we assume the user has entered some text.
-        // Check that the result succeeded validation.
-        TextResult result = await textPrompt.Recognize(context);
-        if (result.Succeeded())
-        {
-            // Validation passed, so save the value and acknowledge getting it.
-            textData.Value = result.Value;
-            await context.SendActivity($"You entered: \"{textData.Value}\"");
-        }
-        else
-        {
-            // Validation failed, so reprompt.
-            await textPrompt.Prompt(context, "I did not understand that. Please enter some text.");
-        }
-    }
-}
-```
-
-### ConfirmPrompt
-
-**ConfirmPrompt** validates that the incoming message is interpreted as a boolean value. Appropriate answers may include <!--"true", "false",--> "yes", "no", "y", "n", "yep", "nope", and so forth. Responses such as "pig" and "54 meters" fail validation.
-
-Use **ConfirmPrompt.Prompt()** to ask the user for a boolean value. On the next response from the user, use **ConfirmPrompt.Recognize()** to verify that the response contains a recognizable boolean value. If so, **result.Succeeded()** returns **true** and you can store the boolean value, which is found in *result.Confirmation*. If **result.Succeeded()** returns **false**, then **ConfirmPrompt.Recognize()** did not recognize the user's message as a boolean value. In this sample, the bot replies that it didn't understand and reprompts the user for a boolean value.
-
-> **NOTE**  
-> The value of *result.Confirmation* is meaningful only when **result.Succeeded()** returns **true**. Whenever **result.Succeeded()** returns **false**, *result.Confirmation* will always have the default value of **false** and should be ignored.
-
-```csharp
-// Internal helper class
-private class PromptConfirmState
-{
-    public bool Prompted { get; set; } = false;
-    public bool? Value { get; set; } = null;
-}
-
-static PromptConfirmState confirmData = new PromptConfirmState();
-
-public async Task OnReceiveActivity(IBotContext context)
-{
-    if (context.Request.Type == ActivityTypes.Message)
-    {
-        GetConfirmationUsingPrompt(context);
-    }
-
-    return Task.CompletedTask;
-}
-
-private async void GetConfirmationUsingPrompt(IBotContext context)
-{
-    ConfirmPrompt confirmPrompt = new ConfirmPrompt(Culture.English);
-
-    if (!confirmData.Prompted)
-    {
-        // We haven't prompted yet, so ask for the information and set the flag.
-        await confirmPrompt.Prompt(context, "Confirmed?");
-        confirmData.Prompted = true;
-    }
-    else
-    {
-        // We have prompted, so we assume the user has entered a boolean value.
-        // Check that the result succeeded validation.
-        ConfirmResult result = await confirmPrompt.Recognize(context);
-        if (result.Succeeded())
-        {
-            // Validation passed, so save the value and acknowledge getting it.
-            confirmData.Value = result.Confirmation;
-            await context.SendActivity($"Confirmed: {confirmData.Value}");
-        }
-        else
-        {
-            // Validation failed, so reprompt.
-            await confirmPrompt.Prompt(context, "I did not understand that. Please enter a confirmation.");
-        }
-    }
-}
-```
-
-### PhoneNumberPrompt
-**PhoneNumberPrompt** validates that the incoming message appears to be a valid phone number, with sufficient digits, including only digits and appropriate symbols such as (), -, and +.
-
-Use **PhoneNumberPrompt.Prompt()** to ask the user for a telephone number. On the next response from the user, use **PhoneNumberPrompt.Recognize()** to verify that the response was recognized as a valid possible phone number. If so, **result.Succeeded()** returns **true** and you can store the value from *result.Value*. If **result.Succeeded()** returns **false**, then **PhoneNumberPrompt.Recognize()** did not recognize the user's message as a valid phone number format. In this sample, the bot replies that it didn't understand and reprompts the user for a phone number.
-
-> **NOTE**  
-> The telephone number is returned as a `string` and not as a numeric type such as `int` or `long`.
-
-```csharp
-// Internal helper class
-private class PromptPhoneState
-{
-    public bool Prompted { get; set; } = false;
-    public string Value { get; set; } = string.Empty;
-}
-
-static PromptPhoneState phoneData = new PromptPhoneState();
-
-public async Task OnReceiveActivity(IBotContext context)
-{
-    if (context.Request.Type == ActivityTypes.Message)
-    {
-        GetPhoneUsingPrompt(context);
-    }
-
-    return Task.CompletedTask;
-}
-
-private async void GetPhoneUsingPrompt(IBotContext context)
-{
-    PhoneNumberPrompt phonePrompt = new PhoneNumberPrompt(Culture.English);
-
-    if (!phoneData.Prompted)
-    {
-        // We haven't prompted yet, so ask for the information and set the flag.
-        await phonePrompt.Prompt(context, "Enter a US telephone number");
-        phoneData.Prompted = true;
-    }
-    else
-    {
-        // We have prompted, so we assume the user has entered their phone number.
-        // Check that the result succeeded validation.
-        TextResult result = await phonePrompt.Recognize(context);
-        if (result.Succeeded())
-        {
-            // Validation passed, so save the value and acknowledge getting it.
-            phoneData.Value = result.Value;
-            await context.SendActivity($"Phone number: {phoneData.Value}");
-        }
-        else
-        {
-            // Validation failed, so reprompt.
-            await phonePrompt.Prompt(context, "I did not understand that. Please enter a US telephone number.");
-        }
-    }
-}
-```
-
-### NumberPrompt
-The **NumberPrompt** class validates that the incoming message includes a valid number. Numbers can be either numerical (such as 1, -47.3, and 20,000) or words (such as "one hundred and fifty-seven").
-
-> **NOTE**  
-> **NumberPrompt** is a generic method, and can be used to prompt for either integer (`int`) or floating point (`float`) values. The sample below prompts for an `int` value.
-<!-- I tried uint, long, double, and decimal. None worked. They all compiled and ran, but no numbers were recognized, even simple integers, when using one of those four types. -->
-
-Use **NumberPrompt.Prompt()** to ask the user for a numeric value. On the next response from the user, use **NumberPrompt.Recognize()** to verify that the response was recognized as a valid number. If so, **result.Succeeded()** returns **true** and you can store the value from *result.Value*. If **result.Succeeded()** returns **false**, then **NumberPrompt.Recognize()** did not recognize the user's message as a valid number. In this sample, the bot replies that it didn't understand and reprompts the user for a number.
-
-```csharp
-// Internal helper class
-private class PromptNumberState
-{
-    public bool Prompted { get; set; } = false;
-    public int? Value { get; set; } = null;
-}
-
-static PromptNumberState numberData = new PromptNumberState();
-
-public async Task OnReceiveActivity(IBotContext context)
-{
-    if (context.Request.Type == ActivityTypes.Message)
-    {
-        GetTheNumberUsingPrompt(context);
-    }
-
-    return Task.CompletedTask;
-}
-
-// Gets a number from the user by using the Number Prompt.
-private async void GetTheNumberUsingPrompt(IBotContext context)
-{
-    // Create a new number prompt object that expects an integer.
-    NumberPrompt<int> numberPrompt = new NumberPrompt<int>(Culture.English);
-
-    if (numberData.Prompted == false)
-    {
-        // If the user has not been prompted to enter a number, prompt them.
-        await numberPrompt.Prompt(context, "Enter an integer.");
-        numberData.Prompted = true;
-    }
-    else
-    {
-        // Check to see that the user response is recognized by the prompt object.
-        NumberResult<int> result = await numberPrompt.Recognize(context);
-        if (result.Succeeded())
-        {
-            // The response was recognized as a valid answer. Store the value.
-            numberData.Value = result.Value;
-            await context.SendActivity($"You entered {numberPrompt.Value}.");
-        }
-        else
-        {
-            // The response was not recognized as a valid answer. Ask again.
-            await numberPrompt.Prompt(context, "I did not understand that. Please enter an integer.");
-        }
-    }
-}
-```
-
-### AgePrompt
-The **AgePrompt** class validates that the incoming message includes a valid age. Ages can be values such as "47 years old," "six months old," or "two weeks old."
-
-Use **AgePrompt.Prompt()** to ask the user for their age. On the next response from the user, use **AgePrompt.Recognize()** to verify that the response was recognized as a valid age. If so, **result.Succeeded()** returns **true** and you can store the value from *result.Value*. If **result.Succeeded()** returns **false**, then **AgePrompt.Recognize()** did not recognize the user's message as a valid age. In this sample, the bot replies that it didn't understand and reprompts the user for their age.
-
-```csharp
-// Internal helper class
-private class PromptAgeState
-{
-    public bool Prompted { get; set; } = false;
-    public float? Age { get; set; } = null;
-    public string Unit { get; set; } = null;
-    public string Text { get; set; } = null;
-}
-
-static PromptAgeState ageData = new PromptAgeState();
-
-public async Task OnReceiveActivity(IBotContext context)
-{
-    if (context.Request.Type == ActivityTypes.Message)
-    {
-        GetUserAgeUsingPrompt(context);
-    }
-
-    return Task.CompletedTask;
-}
-
-// Gets a number from the user by using the age prompt.
-private async void GetUserAgeUsingPrompt(IBotContext context)
-{
-    // Create a new age prompt object.
-    AgePrompt agePrompt = new AgePrompt(Culture.English);
-
-    if (ageData.Prompted == false)
-    {
-        // If the user has not been prompted to enter their age, prompt them.
-        await agePrompt.Prompt(context, "How old are you?");
-        ageData.Prompted = true;
-    }
-    else
-    {
-        // Check to see that the user response is recognized by the prompt object.
-        NumberWithUnit result = await agePrompt.Recognize(context);
-        if (result.Succeeded())
-        {
-            // The response was recognized as a valid answer. Store the value.
-            ageData.Age = result.Value;
-            ageData.Unit = result.Unit;
-            ageData.Text = result.Text;
-            await context.SendActivity($"You entered {ageData.Text}.");
-        }
-        else
-        {
-            // The response was not recognized as a valid answer. Ask again.
-            await agePrompt.Prompt(context, "I did not understand that. Please enter your age. Typically, that will be a number followed by \"years old.\"");
-        }
-    }
-}
-```
-
-### RangePrompt
-
-The **RangePrompt** class validates that the incoming message includes a valid range of numbers. Ranges can be "between one and eight," "between 218 and -17," and "between -100 and one hundred."
-
-> **NOTE**  
-> **RangePrompt** is a generic method. The sample below prompts for a `float` value.
-
-Use **RangePrompt.Prompt()** to ask the user for a range of numbers. On the next response from the user, use **RangePrompt.Recognize()** to verify that the response was recognized as a valid range. If so, **result.Succeeded()** returns **true** and you can store the value from *result.Value*. If **result.Succeeded()** returns **false**, then **RangePrompt.Recognize()** did not recognize the user's message as a valid range. In this sample, the bot replies that it didn't understand and reprompts the user for their range.
-
-```csharp
-// Internal helper class
-private class PromptRangeState
-{
-    public bool Prompted { get; set; } = false;
-    public float Start { get; set; }
-    public float End { get; set; }
-    public string Text { get; set; }
-}
-
-static PromptRangeState rangeData = new PromptRangeState();
-
-public async Task OnReceiveActivity(IBotContext context)
-{
-    if (context.Request.Type == ActivityTypes.Message)
-    {
-        GetUserRangeUsingPrompt(context);
-    }
-
-    return Task.CompletedTask;
-}
-
-// Gets a number range from the user by using the range prompt.
-private async void GetUserRangeUsingPrompt(IBotContext context)
-{
-    // Create a new number prompt object that expects an integer.
-    RangePrompt<float> rangePrompt = new RangePrompt<float>(Culture.English);
-
-    if (rangeData.Prompted == false)
-    {
-        // If the user has not been prompted to enter a number, prompt them.
-        await rangePrompt.Prompt(context, "Give me a range of numbers and I will give you a random number between those numbers.");
-        rangeData.Prompted = true;
-    }
-    else
-    {
-        // Check to see that the user response is recognized by the prompt object.
-        RangeResult result = await rangePrompt.Recognize(context);
-        if (result.Succeeded())
-        {
-            // The response was recognized as a valid answer. Store the value.
-            rangeData.Start = result.Start;
-            rangeData.End = result.End;
-            rangeData.Text = result.Text;
-
-            Random rnd = new Random();
-            await context.SendActivity($"You entered {rangeData.Text}.");
-            await context.SendActivity($"A random number in that range is {rnd.Next((int)Math.Ceiling((decimal)rangeData.Start), (int)Math.Floor((decimal)rangeData.End))}.");
-        }
-        else
-        {
-            // The response was not recognized as a valid answer. Ask again.
-            await rangePrompt.Prompt(context, "I did not understand that. Please give me a range of numbers and I will give you a random number between those numbers.");
-        }
-    }
-}
-```
-
-### Custom validator
+### Custom Validation
 
 The **Prompt** class allows for custom validation methods to enhance the validation provided by the existing **Prompt** classes. Custom validation can be written for any purpose, such as to validate credit card numbers or part numbers, or to check that responses are within a specific character limit. The validator method (called **NumberValidator** in this sample) is passed into the prompt object constructor as a callback for the prompt validator to use.
 
@@ -580,3 +215,10 @@ private Task NumberValidator(IBotContext context, NumberResult<int> result)
     return Task.CompletedTask;
 }
 ```
+## Waterfall
+
+## Dialog
+
+
+
+
