@@ -140,7 +140,13 @@ One of the key features of a Prompt is that it will validate its input and keep 
 it is expecting. In the previous example we had a NumberPrompt<int>. This prompt will not complete until it has received a number. You can specify different text to be used by the bot for subsequent retry turns, this is done when the prompt instance is created from the DialogContext. 
 
 ```csharp
-   await dc.Prompt("number", "Enter a number.", new PromptOptions { RetryPromptString = "It must be a number" });
+   await dc.Prompt(
+       "number",
+       "Enter a number.",
+       new PromptOptions
+       {
+           RetryPromptString = "It must be a number"
+       });
 ```
 
 Given something that can't be converted to a number this prompt will say "It must be a number." Under the covers the
@@ -167,6 +173,57 @@ private Task NumberValidator(IBotContext context, NumberResult<int> result)
 ```
 
 ## Waterfall
+In bot driven conversations it is often the case that the bot needs to present a series of prompts to the user
+one after the other. The Dialog package contains a Waterfall class that is specifically designed to handle this scenario.
+When using a waterfall it is added to the DialogSet in a similar manner to the prompt we saw earlier. Using a Waterfall
+the IBot constructor will look like this:
+
+```csharp
+public class WaterfallAndPromptBot : IBot
+{
+    private DialogSet _dialogs;
+
+    public WaterfallAndPromptBot()
+    {
+        _dialogs = new DialogSet();
+        _dialogs.Add("waterfall", CreateWaterfall());
+        _dialogs.Add("number", new Builder.Dialogs.NumberPrompt<int>(Culture.English));
+    }
+// ...
+```
+
+Although the Waterfall we will run consist of a number of prompt interactions we will use almost identical code in the
+OnTurn function, except that we use the Begin function on the DialogContext when creating a Waterfall:
+
+
+```csharp
+    public async Task OnTurn(ITurnContext turnContext)
+    {
+        if (context.Request.Type == ActivityTypes.Message)
+        {
+            var state = ConversationState<ConversationData>.Get(turnContext);
+            var dc = _dialogs.CreateContext(turnContext, state);
+
+            await dc.Continue();
+            var dialogResult = dc.DialogResult;
+
+            if (!dialogResult.Active)
+            {
+                 if (dialogResult.Result != null)
+                 {
+                     await turnContext.SendActivity($"Waterfall concluded with '{dialogResult.Result}'.");
+                 }
+                 else
+                 {
+                     await dc.Begin("waterfall");
+                 }
+             }
+        }
+        // ...process other Activities
+    }
+```
+
+
 
 ## Dialog
 
