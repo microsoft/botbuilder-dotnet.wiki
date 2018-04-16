@@ -186,11 +186,19 @@ public class WaterfallAndPromptBot : IBot
     public WaterfallAndPromptBot()
     {
         _dialogs = new DialogSet();
-        _dialogs.Add("waterfall", CreateWaterfall());
+        _dialogs.Add("waterfall", 
+            new WaterfallStep[]
+            {
+                WaterfallStep1,
+                WaterfallStep2,
+                WaterfallStep3
+            });
         _dialogs.Add("number", new Builder.Dialogs.NumberPrompt<int>(Culture.English));
     }
 // ...
 ```
+
+Where WaterfallStep1, WaterfallStep3 and WaterfallStep3 are functions we will define later. 
 
 Although the Waterfall we will run consist of a number of prompt interactions we will use almost identical code in the
 OnTurn function, except that we use the Begin function on the DialogContext when creating a Waterfall:
@@ -211,7 +219,8 @@ OnTurn function, except that we use the Begin function on the DialogContext when
             {
                  if (dialogResult.Result != null)
                  {
-                     await turnContext.SendActivity($"Waterfall concluded with '{dialogResult.Result}'.");
+                     await turnContext.SendActivity(
+                         $"Waterfall concluded with '{dialogResult.Result}'.");
                  }
                  else
                  {
@@ -223,7 +232,35 @@ OnTurn function, except that we use the Begin function on the DialogContext when
     }
 ```
 
+The actual Waterfall logic is contained within functions referred to as Waterfall Steps. Typically a Waterfall Step will contain a prompt. Here are some examples:
 
+```csharp
+    private async Task WaterfallStep1(DialogContext dc, object args, SkipStepFunction next)
+    {
+        await dc.Context.SendActivity("step1");
+        await dc.Prompt("number", "Enter a number.", new PromptOptions { RetryPromptString = "It must be a number" });
+    }
+    private async Task WaterfallStep2(DialogContext dc, object args, SkipStepFunction next)
+    {
+        if (args != null)
+        {
+            var numberResult = (NumberResult<int>)args;
+            await dc.Context.SendActivity($"Thanks for '{numberResult.Value}'");
+        }
+        await dc.Context.SendActivity("step2");
+        await dc.Prompt("number", "Enter a number.", new PromptOptions { RetryPromptString = "It must be a number" });
+    }
+    private async Task WaterfallStep3(DialogContext dc, object args, SkipStepFunction next)
+    {
+        if (args != null)
+        {
+            var numberResult = (NumberResult<int>)args;
+            await dc.Context.SendActivity($"Thanks for '{numberResult.Value}'");
+        }
+        await dc.Context.SendActivity("step3");
+        await dc.End("All Done!");
+    }
+```
 
 ## Dialog
 
