@@ -266,6 +266,7 @@ The actual Waterfall logic is contained within functions referred to as Waterfal
 
 ## Dialog
 
-
+Both the prompt classes and the Waterfall are subclasses of Dialog which is why the code to drive them is so similar. This also means they compose. Here we have used Waterfalls to drive a series of prompts. Another arrangement might be to
+include a subset of our prompts in a Waterfall and then include that Waterfall in another Waterfall. You can subclass Dialog to create your own particular behavior or your own particular type of prompt.
 
 
