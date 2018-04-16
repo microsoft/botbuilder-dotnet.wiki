@@ -240,6 +240,7 @@ The actual Waterfall logic is contained within functions referred to as Waterfal
         await dc.Context.SendActivity("step1");
         await dc.Prompt("number", "Enter a number.", new PromptOptions { RetryPromptString = "It must be a number" });
     }
+
     private async Task WaterfallStep2(DialogContext dc, object args, SkipStepFunction next)
     {
         if (args != null)
@@ -250,6 +251,7 @@ The actual Waterfall logic is contained within functions referred to as Waterfal
         await dc.Context.SendActivity("step2");
         await dc.Prompt("number", "Enter a number.", new PromptOptions { RetryPromptString = "It must be a number" });
     }
+
     private async Task WaterfallStep3(DialogContext dc, object args, SkipStepFunction next)
     {
         if (args != null)
