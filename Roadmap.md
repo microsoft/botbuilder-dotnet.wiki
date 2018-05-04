@@ -1,4 +1,4 @@
-This  page provides a roadmap for the v4 SDK. Bot Builder v4 SDK builds on the feedback and learnings from the prior Bot Builder SDKs. It introduces the right levels of abstraction while enabling rich componentization of the bot building blocks. You can start with a simple bot and grow your bot in sophistication using a modular and extensible framework.
+This page provides a roadmap for the v4 SDK. Bot Builder v4 SDK builds on the feedback and learnings from the prior Bot Builder SDKs. It introduces the right levels of abstraction while enabling rich componentization of the bot building blocks. You can start with a simple bot and grow your bot in sophistication using a modular and extensible framework.
 
 Legend of annotations: 
 
@@ -10,21 +10,23 @@ Legend of annotations:
 | :muscle: | stretch goal |
 | :triangular_flag_on_post: | postponed |
 
-## May 2018 (MQ: Milestone quality, broad public preview)
-- Unit test framework, tests for core functionality
-- Refine & stabilize based on feedback
-- Final docs & UA content
-- Integration tests
-- TIMEX (Python SDK)
+## May 2018 (M5: broad public preview)
+- :runner: Unit test framework, tests for core functionality
+- :runner: Final docs & UA content
+- :runner: Integration tests
+- :runner: V4 conceptual SDK docs
+- Improved state management and potential DCR for state management 
+- Add OAthu support for V4
+- :muscle: Python and Java language parity for Middleware, Prompts, Dialogs, Storage, and State Management.
+- Align connectors across languages
 
 ## April 2018 (M3: v3 to v4 migration, new functionality and API freeze)
-- :runner: V3 -> V4 migration helpers 
-- :runner: V3 -> v4 migration docs
-- :runner: V4 conceptual SDK docs
-- V4 samples
-- :runner: Finalize intent & entity recognizers
-- :runner: Final APIs, bug fixes and polish
-- :runner: Dialogs in C#
+- [x] V3 -> V4 migration helpers for C#
+- [x] V3 -> v4 migration docs for C#
+- [x] V4 samples (partial)
+- [x] Finalize intent & entity recognizers
+- [x] Final APIs, bug fixes and polish (preview release quality)
+- [x] Dialogs in C#
 - :triangular_flag_on_post: LUIS, QnA client (Python)
 
 ## March 2018 (M2: Securing the architecture)
