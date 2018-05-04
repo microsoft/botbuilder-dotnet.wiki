@@ -17,8 +17,9 @@ Legend of annotations:
 - :runner: V4 conceptual SDK docs
 - Improved state management and potential DCR for state management 
 - Add OAthu support for V4
-- :muscle: Python and Java language parity for Middleware, Prompts, Dialogs, Storage, and State Management.
 - Align connectors across languages
+- Lift and shift of v3 to v4
+- :muscle: Python and Java language parity for Middleware, Prompts, Dialogs, Storage, and State Management.
 
 ## April 2018 (M3: v3 to v4 migration, new functionality and API freeze)
 - [x] V3 -> V4 migration helpers for C#
