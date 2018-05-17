@@ -7,7 +7,6 @@
 - [Extension Directory](Extension-Directory)
 
 ### Bot building basics
-- [Overview](Overview)
 - [Cards and Attachments](Sending-Cards-and-Attachments)
 - [Dialogs and Prompts](Dialogs-and-Prompts)
 - [LUIS and QnA Maker](Using-LUIS-and-QnA-Maker)
