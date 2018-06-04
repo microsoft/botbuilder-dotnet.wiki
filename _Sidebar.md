@@ -1,4 +1,4 @@
-![BotBuilder](https://docs.microsoft.com/en-us/azure)
+![BotBuilder](https://docs.microsoft.com/en-us/azure/media/index/bot-service.svg)
 
 ## Bot Builder dotnet
 - [Home](Home)
