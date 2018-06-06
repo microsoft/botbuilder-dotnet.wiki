@@ -5,11 +5,6 @@
 - [Getting started](Home#getting-started)
 - [Building the SDK](Building-the-SDK)
 - [Extension Directory](Extension-Directory)
-
-### Bot building basics
-- [Dialogs and Prompts](Dialogs-and-Prompts)
-- [LUIS and QnA Maker](Using-LUIS-and-QnA-Maker)
-- [Creating Middleware](Creating-Middleware)
 - [Classic V3 Dialogs](Using-Classic-V3-Dialogs-with-V4-SDK)
 
 ### News
