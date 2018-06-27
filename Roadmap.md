@@ -10,15 +10,42 @@ Legend of annotations:
 | :muscle: | stretch goal |
 | :triangular_flag_on_post: | postponed |
 
+## September 2018 (Stable release) 
+- Final docs, samples and UA content
+- Stabilization, bug fixes
+
+## August 2018
+- Regression tests across Java/ Python
+- Date time lib for Python/ Java
+- 'core' samples available for Python/ Java
+- Stabilization, bug fixes
+
+## July 2018
+- Lift and shift of v3 to v4 (JS)
+- close gaps between C#, JS, Python, Java
+- Proactive messaging cleanup
+- State management in Python/ Java
+- LUIS and QnA recognizer for Python
+- Prompts and dialog cleanup, DCRs
+- Prompts and dialog stack in Python/ Java
+
+## June 2018 
+- State management revamp
+- Code cleanup
+- OAuth for Java
+- Perf improvements
+- Middleware infrastructure for Java
+
 ## May 2018 (M5: broad public preview)
-- :runner: Unit test framework, tests for core functionality
-- :runner: Final docs & UA content
-- :runner: Integration tests
-- :runner: V4 conceptual SDK docs
-- Improved state management and potential DCR for state management 
-- Add OAthu support for V4
-- Align connectors across languages
-- Lift and shift of v3 to v4
+- [x] Unit test framework, tests for core functionality
+- [x] Initial docs & UA content
+- [x] Integration tests
+- [x] V4 conceptual SDK docs
+- :triangular_flag_on_post: Improved state management and potential DCR for state management 
+- [x] Add OAthu support for V4
+- [x] Align connectors across languages
+- [x] Lift and shift of v3 to v4 (C#)
+- :triangular_flag_on_post: Lift and shift of v3 to v4 (JS)
 - :muscle: Python and Java language parity for Middleware, Prompts, Dialogs, Storage, and State Management.
 
 ## April 2018 (M3: v3 to v4 migration, new functionality and API freeze)
@@ -32,9 +59,9 @@ Legend of annotations:
 
 ## March 2018 (M2: Securing the architecture)
 - [x] Publish Java packages
-- :runner: Finalize specs for Intent & Entity format, (:triangular_flag_on_post:) Analytics 
-- :runner: Support for Invoke activity - C#
-- :muscle: Datetime, choice prompts in C#
+- [x] Finalize specs for Intent & Entity format, (:triangular_flag_on_post:) Analytics 
+- [x] Support for Invoke activity - C#
+- [x] Datetime, choice prompts in C#
 - [x] Finalize state
 - [x] Support for Invoke activity - JS
 - [x] Java SDK (Feature parity with 2/9 C# and Node feature set)
