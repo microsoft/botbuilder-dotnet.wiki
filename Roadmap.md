@@ -15,19 +15,19 @@ Legend of annotations:
 - Stabilization, bug fixes
 
 ## August 2018
-- Regression tests across Java/ Python
+- :triangular_flag_on_post: Regression tests across Java/ Python
 - Date time lib for Python/ Java
-- 'core' samples available for Python/ Java
+- :triangular_flag_on_post:'core' samples available for Python/ Java
 - Stabilization, bug fixes
 
 ## July 2018
 - Lift and shift of v3 to v4 (JS)
 - close gaps between C#, JS, Python, Java
 - Proactive messaging cleanup
-- State management in Python/ Java
+- :triangular_flag_on_post: State management in Python/ Java
 - LUIS and QnA recognizer for Python
 - Prompts and dialog cleanup, DCRs
-- Prompts and dialog stack in Python/ Java
+- :triangular_flag_on_post: Prompts and dialog stack in Python/ Java
 
 ## June 2018 
 - State management revamp
