@@ -16,13 +16,14 @@ Legend of annotations:
 
 ## August 2018
 - :triangular_flag_on_post: Regression tests across Java/ Python
-- Date time lib for Python/ Java
+- :triangular_flag_on_post: Date time lib for Python/ Java
 - :triangular_flag_on_post:'core' samples available for Python/ Java
 - Stabilization, bug fixes
 
 ## July 2018
-- Lift and shift of v3 to v4 (JS)
-- close gaps between C#, JS, Python, Java
+- :triangular_flag_on_post: Lift and shift of v3 to v4 (JS)
+- close gaps between C#, JS
+- :triangular_flag_on_post: close gaps between Python, Java & rest
 - Proactive messaging cleanup
 - :triangular_flag_on_post: State management in Python/ Java
 - LUIS and QnA recognizer for Python
