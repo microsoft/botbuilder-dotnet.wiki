@@ -11,31 +11,30 @@ Legend of annotations:
 | :triangular_flag_on_post: | postponed |
 
 ## September 2018 (Stable release) 
-- Final docs, samples and UA content
-- Stabilization, bug fixes
+- :runner: Final docs, samples and UA content
+- :runner: Stabilization, bug fixes
 
 ## August 2018
 - :triangular_flag_on_post: Regression tests across Java/ Python
 - :triangular_flag_on_post: Date time lib for Python/ Java
-- :triangular_flag_on_post:'core' samples available for Python/ Java
-- Stabilization, bug fixes
+- :triangular_flag_on_post: 'core' samples available for Python/ Java
+- [x] Stabilization, bug fixes
 
 ## July 2018
 - :triangular_flag_on_post: Lift and shift of v3 to v4 (JS)
-- close gaps between C#, JS
-- :triangular_flag_on_post: close gaps between Python, Java & rest
-- Proactive messaging cleanup
+- [x] close gaps between C#, JS, :triangular_flag_on_post: Python, :triangular_flag_on_post: Java
+- [x] Proactive messaging cleanup
 - :triangular_flag_on_post: State management in Python/ Java
-- LUIS and QnA recognizer for Python
-- Prompts and dialog cleanup, DCRs
+- :triangular_flag_on_post: LUIS and QnA recognizer for Python
+- [x] Prompts and dialog cleanup, DCRs
 - :triangular_flag_on_post: Prompts and dialog stack in Python/ Java
 
 ## June 2018 
-- State management revamp
-- Code cleanup
-- OAuth for Java
-- Perf improvements
-- Middleware infrastructure for Java
+- [x] State management revamp
+- [x] Code cleanup
+- [x] OAuth for Java
+- [x] Perf improvements
+- :triangular_flag_on_post: Middleware infrastructure for Java
 
 ## May 2018 (M5: broad public preview)
 - [x] Unit test framework, tests for core functionality
