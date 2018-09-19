@@ -11,14 +11,6 @@ Legend of annotations:
 | :triangular_flag_on_post: | postponed |
 
 ## December 2018 (4.2.x) 
-- Bring Java and Python to parity with C# and JS
-- State management in Python/ Java
-- LUIS and QnA recognizer for Python
-- Regression tests across Java/ Python
-- Date time lib for Python/ Java
-- Support .bot file
-- 'core' samples available for Python/ Java
-- Prompts and dialog stack in Python/ Java
 - Migration from V3 to V4 (GA)
 - Improve dialog abstractions
 - Final docs, samples and UA content
