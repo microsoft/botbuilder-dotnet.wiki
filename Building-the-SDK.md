@@ -1,5 +1,12 @@
-In order to build the SDK, ensure that you have [Git](https://git-scm.com/downloads) and [Visual Studio](https://www.visualstudio.com/) installed.
 
+# Build and Run Bot Builder SDK
+If you want to understand how the Bot Builder SDK works or want to debug an issue, you'll want to get the source, build it, and use it locally with a bot project.
+
+## Prerequisites
+- [Git](https://git-scm.com/downloads) 
+- [Visual Studio](https://www.visualstudio.com/)
+
+## Clone
 Clone a copy of the repo:
 
 ```bash
@@ -12,6 +19,7 @@ Change to the SDK's directory:
 cd botbuilder-dotnet
 ```
 
+## Build and test locally
 Open `Microsoft.Bot.Builder.sln` in Visual Studio. 
 On the menu bar, choose **Build** > **Build Solution**.
 

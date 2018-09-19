@@ -2,14 +2,16 @@
 
 ## Bot Builder dotnet
 - [Home](Home)
-- [Getting started](Home#getting-started)
+- [Docs and Getting Started](Home#Docs-and-Getting-Started)
 - [Building the SDK](Building-the-SDK)
-- [Extension Directory](Extension-Directory)
-- [Classic V3 Dialogs](Using-Classic-V3-Dialogs-with-V4-SDK)
-
-### News
 - [Roadmap](Roadmap)
 - [Releases](https://github.com/Microsoft/botbuilder-dotnet/releases)
+
+## Contributing
+- [How to Contribute](How-to-Contribute)
+- [Submiting Bugs and Suggestions](Submitting-Bugs-and-Suggestions)
+- [Feedback Channels and asking questions](Feedback-Channels)
+- [Conrtibutor License Agreement](Contributer-License-Agreement)
 
 ### Other Languages
 - [botbuilder-js](https://github.com/Microsoft/botbuilder-js)
@@ -17,11 +19,10 @@
 - [botbuilder-java](https://github.com/Microsoft/botbuilder-java)
 
 ### Tools and Services
-- [Bot Framework Portal](https://dev.botframework.com/)
+- [Azure Bot Service Portal](https://portal.azure.com/#create/Microsoft.BotServiceSdkGalleryPackage)
 - [Bot Framework Emulator](https://docs.microsoft.com/en-us/bot-framework/bot-service-debug-emulator) - ([download](https://github.com/Microsoft/BotFramework-Emulator/releases))
 - [LUIS](https://www.luis.ai/home)
 - [QnA Maker](https://qnamaker.ai/)
-
 
 ### FAQs
 - [FAQ](FAQ)
