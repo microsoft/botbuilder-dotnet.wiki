@@ -5,7 +5,7 @@ There are many ways to contribute to the Bot Builder SDK V4 project: logging bug
 ## Contributing code
 Before you contribute to Bot Builder, make sure you read the [Contributer License Agreement](Contributer-License-Agreement) (CLA). 
 
-To contribute code you will need to [build the sdk](Building-the-SDK.md)
+To contribute code you will need to [build the sdk](Building-the-SDK)
 
 ### Work Branches
 Even if you have push rights on the Microsoft/BotBuilder-dotnet repository, you should work of a personal fork and create feature branches as needed. This keeps the main repository clean and your personal workflow cruft out of sight.
