@@ -2,7 +2,8 @@
 
 ## Bot Builder dotnet
 - [Home](Home)
-- [Docs and Getting Started](Home#Docs-and-Getting-Started)
+- [Docs](https://docs.microsoft.com/en-us/azure/bot-service/?view=azure-bot-service-4.0)
+- [Getting Started](https://docs.microsoft.com/en-us/azure/bot-service/dotnet/bot-builder-dotnet-sdk-quickstart?view=azure-bot-service-4.0)
 - [Building the SDK](Building-the-SDK)
 - [Roadmap](Roadmap)
 - [Releases](https://github.com/Microsoft/botbuilder-dotnet/releases)
