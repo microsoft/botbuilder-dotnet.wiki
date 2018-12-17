@@ -4,7 +4,7 @@ This page provides release notes for SDK Version 4.x releases. You can find info
 ## Release 4.2 (Dec 12)
 In this release, the team focused on enhancing monitoring, telemetry, and analytics capabilities of the SDK by improving the integration with Azure App Insights. We have streamlined the integration and default telemetry emitted from the SDK. This include (Waterfall) dialog instrumentation, docs, and examples for querying data, and a PowerBI dashboard. As with any release, we fixed a [number of bugs](https://github.com/Microsoft/botbuilder-dotnet/issues?utf8=%E2%9C%93&q=is%3Aissue+label%3A4.2+label%3Abug), continue to improve LUIS and QnA integration and further clean our engineering practices.  There were additional updates across the other area like Language, Prompt and Dialogs, and Connectors and Adapters.
 
-- Review all changes that went into 4.2.0 in the detailed [Change Log]()
+- Review all changes that went into 4.2.0 in the detailed [Change Log](https://github.com/Microsoft/botbuilder-dotnet/releases/tag/4.2)
 - See the list of all 4.2 [issues](https://github.com/Microsoft/botbuilder-dotnet/issues?utf8=%E2%9C%93&q=is%3Aissue+label%3A4.2+)
 
 
