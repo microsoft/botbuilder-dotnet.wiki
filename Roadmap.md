@@ -10,11 +10,20 @@ Legend of annotations:
 | :muscle: | stretch goal |
 | :triangular_flag_on_post: | postponed |
 
+## February 2019 (4.3.x)
+- :runner: Migration from V3 to V4 (documentation and samples)
+- :runner: Improve dialog abstractions
+- :runner: Improve CLI path for provisioning and deployment 
+- :runner: Add MVC support 
+- :runner: Dev Ops and Telemetry dashboards (with Application Insights)
+- :runner: continue improve docs, samples and UA content
+
+
 ## December 2018 (4.2.x) 
-- Migration from V3 to V4 (GA)
-- Improve dialog abstractions
+- :runner: Migration from V3 to V4 (documentation and samples)
+- :runner: Improve dialog abstractions
 - :runner: Docs, samples and UA content
-- :runner: Integrated App Insights support
+- [x] Integrated App Insights support 
 - :muscle: Improve middleware configuration and performance
 
 ## November 2018 (4.1.x) 

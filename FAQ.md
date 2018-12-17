@@ -19,8 +19,12 @@ See the Contribution Guidelines below to participate in this project.
 You can get started by building a very simple bot and then scale it all the way up to support different types of interactions with users. You can design freeform conversations in your bot. Your bot can also have more guided interactions where it provides the user discrete choices or actions. The conversation can use simple text strings or more complex rich cards containing text, images, and action buttons. And you can add natural language interactions to allow your users to interact with your bots in a natural and expressive way. 
   
 ## What happens to my bot built using Bot Builder SDK v3? 
-Your v3 bots will continue to work. We have plans to help cover upgrade paths from v3 to v4 (see [[Roadmap]]) and we are actively working on it.
-  
+SDK V3 bots continue to run and be supported by Azure Bot Service. Since the release of Bot Framework SDK V4, as with other frameworks, we continue supporting SDK V3 with security, high priority bug fixes, and connector / protocol layer updates. Customers can expect v3 support to continue through 2019.
+
+At this time, migration help for bots created with SDK V3 to SDK V4 will come in the form of documentations and samples. We currently do not have plans to provide any SDK V3 compatibility layer in SDK V4 that would allow V3 build bots to work within a V4 bot.
+
+Read more about [Bot Framework Frequently Asked Questions](https://docs.microsoft.com//azure/bot-service/bot-service-resources-bot-framework-faq?view=azure-bot-service-4.0#bot-framework-sdk-version-3-lifetime-support)
+ 
 ## Where can I get help? Where do I report issues and feature requests? 
 You can always get help by filing an issue on the appropriate GitHub issues page. Please remember to search issues to see if there already is a solution to what you are looking for. 
 - .Net SDK issues – https://github.com/Microsoft/botbuilder-dotnet/issues 

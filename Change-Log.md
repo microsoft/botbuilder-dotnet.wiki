@@ -2,7 +2,52 @@
 # Change Log
 This page provdie a detailed list of all pull requests that went into a given release 
 
-## v4.1.0:
+##  V4.2.0
+
+## Monitoring, Telemetry and Analytics
+- Application Insights build fixes [[PR 1221]](https://github.com/Microsoft/botbuilder-dotnet/pull/1221)
+- Application Insights integration : ASP.Net Core review [[PR 1168]](https://github.com/Microsoft/botbuilder-dotnet/pull/1168)
+- Renamed Application Insights projects to have ".Integration" in them. [[PR 1217]](https://github.com/Microsoft/botbuilder-dotnet/pull/1217)
+- Update Application Insights .Net Core 2 project for packaging [[PR 1216]](https://github.com/Microsoft/botbuilder-dotnet/pull/1216)
+- Log TraceTelemetry with Application Insights telemetry [[PR 1213]](https://github.com/Microsoft/botbuilder-dotnet/pull/1213)
+- Add DialogSet.SetTelemetryClient(), and modify ComponentDialog [[PR 1210]](https://github.com/Microsoft/botbuilder-dotnet/pull/1210)
+- Replace await with ContinueWith in Transcript middleware [[PR 1212]](https://github.com/Microsoft/botbuilder-dotnet/pull/1212)
+- Dialog exposing Logger property IBotTelemetryClient [[PR 1179]](https://github.com/Microsoft/botbuilder-dotnet/pull/1179)
+- Add WaterfallDialog StartEvent for VA [[PR 1198]](https://github.com/Microsoft/botbuilder-dotnet/pull/1198)
+- Telemetry: Add instanceId to WaterfallDialog logging [[PR 1196]](https://github.com/Microsoft/botbuilder-dotnet/pull/1196)
+- Add user agent header to QnA calls [[PR 1201]](https://github.com/Microsoft/botbuilder-dotnet/pull/1201)
+- Add user agent to LUIS calls [[PR 1199]](https://github.com/Microsoft/botbuilder-dotnet/pull/1199)
+
+## Language (LUIS, Recognizers, QnA)
+- Add options to individual QnAMaker calls [[PR 1200]](https://github.com/Microsoft/botbuilder-dotnet/pull/1200)
+- Role instead of entity type as property name in composites. [[PR 1094]](https://github.com/Microsoft/botbuilder-dotnet/pull/1094)
+
+## Prompts and Dialogs
+- Fix confirmation prompt exception when locale on activity was empty string [[PR 1178]](https://github.com/Microsoft/botbuilder-dotnet/pull/1178)
+
+## State and Storage
+- Add Delete function to BotState for parity with JavaScript [[PR 1215]](https://github.com/Microsoft/botbuilder-dotnet/pull/1215)
+- Make CosmosDB provider consistent with Blob Storage provider [[PR 1181]](https://github.com/Microsoft/botbuilder-dotnet/pull/1181)
+- Fixed force flag on save following clear [[PR 1172]](https://github.com/Microsoft/botbuilder-dotnet/pull/1172)
+- Adds integration extensions for IServiceCollection [[PR 1103]](https://github.com/Microsoft/botbuilder-dotnet/pull/1103)
+- Obsolete the BotFrameworkOptions::State property [[PR 1102]](https://github.com/Microsoft/botbuilder-dotnet/pull/1102)
+
+## Connectors and Adapters
+- Allow the service to be null in the response from a CreateConversation call [[PR 1193]](https://github.com/Microsoft/botbuilder-dotnet/pull/1193)
+- Update to validate JWT tokens from the emulator [[PR 1174]](https://github.com/Microsoft/botbuilder-dotnet/pull/1174)
+- Update connector lib with latest swagger [[PR 1078]](https://github.com/Microsoft/botbuilder-dotnet/pull/1078)
+- Add reply conversation ref method to activity [[PR 1194]](https://github.com/Microsoft/botbuilder-dotnet/pull/1194)
+
+## Engineering (Build, Automation, Tests)
+- Adding 'channelService' property to the bot file's endpoint service type [[PR 1163]](https://github.com/Microsoft/botbuilder-dotnet/pull/1163)
+- Update packages and fix compiler warning [[PR 1104]](https://github.com/Microsoft/botbuilder-dotnet/pull/1104)
+- Cherry-pick pull request #1076 from 4.1 for US Gov Data centers [[PR 1077]](https://github.com/Microsoft/botbuilder-dotnet/pull/1077)
+- Regen Swagger components, add autorest.csharp as a pinned devDependency [[PR 1208]](https://github.com/Microsoft/botbuilder-dotnet/pull/1208)
+
+## General
+- Change serialization settings so anonymous supported [[PR 1096]](https://github.com/Microsoft/botbuilder-dotnet/pull/1096)
+
+## V4.1.0
 Detailed merged pull-requests that went into 4.1.0
 
 ### Storage providers 
